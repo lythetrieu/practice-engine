@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "A practice-test app for any exam: add a test pack (questions + a config file) and run it on Cloudflare Workers and D1.",
+  "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
   },

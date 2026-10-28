@@ -191,4 +191,5 @@ advice: have them reviewed before you go live.
 
 ## License
 
-Not chosen yet (MIT or AGPL-3.0 is the owner's decision).
+MIT for the engine's code: see [LICENSE](LICENSE). The sample packs' questions are original and ship under the same
+license. Your own pack is yours: the license of the engine does not cover the questions you write.
