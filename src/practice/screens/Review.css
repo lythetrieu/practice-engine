@@ -16,17 +16,17 @@
 .pa .rv-card { padding: 12px 16px 14px; border-radius: 22px; background: var(--primary); color: #FFFFFF; box-shadow: 0 5px 0 var(--primary-edge); }
 .pa .rv-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .pa .rv-card-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.pa .rv-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: #2B5F49; display: flex; align-items: center; justify-content: center; }
+.pa .rv-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: color-mix(in srgb, var(--primary) 85%, #FFFFFF); display: flex; align-items: center; justify-content: center; }
 .pa .rv-spin { display: flex; animation: rvSpin .9s cubic-bezier(.34, 1.2, .64, 1) backwards; animation-delay: 250ms; }
 @keyframes rvSpin { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
 .pa .rv-card h2 { font-size: 21px; line-height: 26px; color: #FFFFFF; white-space: nowrap; }
-.pa .rv-time { flex: none; font-size: 14px; line-height: 18px; color: #CFE0D6; }
+.pa .rv-time { flex: none; font-size: 14px; line-height: 18px; color: var(--sage-tint); }
 .pa .rv-mlist { margin: 8px 0 0; padding: 0; list-style: none; }
 .pa .rv-mrow { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-top: 1.5px solid #2E6450; }
-.pa .rv-pill { flex: none; width: 42px; padding: 2px 0; border-radius: 999px; background: #2B5F49; font-size: 12px; font-weight: 700; line-height: 16px; text-align: center; color: #CFE0D6; }
+.pa .rv-pill { flex: none; width: 42px; padding: 2px 0; border-radius: 999px; background: color-mix(in srgb, var(--primary) 85%, #FFFFFF); font-size: 12px; font-weight: 700; line-height: 16px; text-align: center; color: var(--sage-tint); }
 .pa .rv-mname { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pa .rv-count { flex: none; min-width: 34px; padding: 1px 8px; border-radius: 999px; background: #F6B9A6; color: var(--ink); font-size: 13px; font-weight: 700; line-height: 18px; text-align: center; }
-.pa .rv-more { color: #CFE0D6; font-size: 14px; line-height: 20px; }
+.pa .rv-more { color: var(--sage-tint); font-size: 14px; line-height: 20px; }
 .pa .rv-redo-wrap { margin-top: 8px; border-radius: 14px; animation-delay: 900ms; }
 .pa .rv-redo {
   min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px;

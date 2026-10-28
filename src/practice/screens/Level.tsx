@@ -1002,7 +1002,7 @@ function Sprint({ s, a, set, checked }: ActProps<SprintStep>) {
   const [flash, setFlash] = useState<'ok' | 'no' | null>(null);
   const live = useRef(a);
   live.current = a;
-  const bestKey = 'prepcat.app.sprint.' + s.id;
+  const bestKey = 'pe.app.sprint.' + s.id;
   const [best] = useState(() => { try { return +(localStorage.getItem(bestKey) || 0); } catch (e) { return 0; } });
   const started = a.kind === 'sprint' && a.started;
   const over = a.kind === 'sprint' && a.done;

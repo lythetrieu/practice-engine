@@ -87,7 +87,7 @@ function sub(m: Moment) {
 
 /** Little brand-colored pieces that fly out from the middle (stars, leaves, dots). */
 function Bits() {
-  const colors = ['var(--accent)', 'var(--reward)', '#7FA38F', '#FFFFFF', 'var(--primary)'];
+  const colors = ['var(--accent)', 'var(--reward)', 'var(--sage)', '#FFFFFF', 'var(--primary)'];
   return (
     <div className="cb-bits" aria-hidden="true">
       {Array.from({ length: 14 }, (_, i) => {
@@ -135,7 +135,7 @@ function art(m: Moment) {
         <>
           <svg className="cb-path" width="220" height="110" viewBox="0 0 220 110">
             <path d="M10 92C60 92 50 30 110 30S170 92 210 70" fill="none" stroke="#E2D9CB" strokeWidth="14" strokeLinecap="round" />
-            <path className="cb-path-run" d="M10 92C60 92 50 30 110 30S170 92 210 70" fill="none" stroke="#7FA38F" strokeWidth="5" strokeLinecap="round" strokeDasharray="6 10" />
+            <path className="cb-path-run" d="M10 92C60 92 50 30 110 30S170 92 210 70" fill="none" stroke="var(--sage)" strokeWidth="5" strokeLinecap="round" strokeDasharray="6 10" />
             {[[10, 92], [110, 30], [210, 70]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r={k === 1 ? 13 : 9} fill={k === 1 ? 'var(--primary)' : '#FBF7F0'} stroke="var(--primary)" strokeWidth="3" />)}
           </svg>
           <svg className="cb-pin" width="44" height="56" viewBox="0 0 44 56"><path d="M22 54S4 34 4 21a18 18 0 0 1 36 0c0 13-18 33-18 33z" fill="var(--accent)" stroke="var(--accent-ink)" strokeWidth="2.5" /><circle cx="22" cy="21" r="7" fill="#FBF7F0" /></svg>

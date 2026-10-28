@@ -39,19 +39,19 @@
 .pa .ln-banner-row { display: flex; align-items: center; gap: 6px; }
 .pa .ln-banner-txt { flex: 1; min-width: 0; }
 .pa .ln-banner h1 { font-size: 22px; line-height: 27px; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pa .ln-eyebrow { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #CFE0D6; }
+.pa .ln-eyebrow { font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sage-tint); }
 .pa .ln-eyebrow.dark { color: var(--muted); }
 .pa .ln-eyebrow.coral { display: block; margin-bottom: 2px; color: var(--accent-ink); }
-.pa .ln-unit { margin: 4px 0 0; font-size: 14px; line-height: 18px; color: #CFE0D6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+.pa .ln-unit { margin: 4px 0 0; font-size: 14px; line-height: 18px; color: var(--sage-tint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
 .pa .ln-pager { flex: none; display: flex; gap: 4px; }
 .pa .ln-wbtn {
-  width: 44px; height: 44px; border-radius: 12px; background: #2B5F49; color: #FFFFFF; display: flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 85%, #FFFFFF); color: #FFFFFF; display: flex; align-items: center; justify-content: center;
   transition: transform .08s ease, background .12s ease;
 }
 .pa .ln-wbtn:hover { background: #346B53; }
 .pa .ln-wbtn:active { transform: translateY(2px); }
 .pa .ln-wbtn[aria-disabled="true"] { opacity: .42; }
-.pa .ln-wbtn[aria-disabled="true"]:hover { background: #2B5F49; }
+.pa .ln-wbtn[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--primary) 85%, #FFFFFF); }
 .pa .ln-more {
   position: absolute; right: 2px; top: calc(100% + 12px); width: max-content; padding: 9px 12px; background: #FFFFFF; border: 2px solid var(--line);
   border-radius: 14px; box-shadow: 0 3px 0 var(--line); font-size: 15px; line-height: 1.4; color: var(--ink); transform-origin: calc(100% - 28px) 0;

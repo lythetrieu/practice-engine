@@ -7,7 +7,7 @@ import type { Grid, Pt, NumLineStep, PlotStep, SpotStep, TransformStep, SolSetSt
 import { lineOf, matchLines, sideOf, type Ans } from '../levels/grade';
 
 type Props<S> = { s: S; a: Ans; set: (a: Ans) => void; checked: boolean };
-const GREEN = 'var(--primary)', CORAL = '#C27C0E', INK = '#1D2320', GRID = '#E2D9CB', AXIS = '#8F8778', SAGE = '#7FA38F';
+const GREEN = 'var(--primary)', CORAL = '#C27C0E', INK = '#1D2320', GRID = '#E2D9CB', AXIS = '#8F8778', SAGE = 'var(--sage)';
 // A wrong answer is drawn in amber (CORAL keeps its old name), the right one in green beside it, and one line says what
 // the student's answer means next to the answer ("run the wrong answer", 2026-10-27).
 const fmt = (n: number) => (Number.isInteger(n) ? String(n).replace('-', '−') : (Math.round(n * 100) / 100).toString().replace('-', '−'));

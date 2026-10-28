@@ -109,7 +109,7 @@ function ChestToken({ look, size, open, opening }: { look: TokenState; size: num
 }
 
 const SPARKS = [-80, -48, -16, 16, 48, 80].map((angle, i) => ({
-  angle, size: i % 2 ? 9 : 12, color: i % 2 ? '#7FA38F' : 'var(--accent)', delay: 60 + (i % 3) * 40,
+  angle, size: i % 2 ? 9 : 12, color: i % 2 ? 'var(--sage)' : 'var(--accent)', delay: 60 + (i % 3) * 40,
 }));
 
 export default function Learn() {
@@ -741,7 +741,7 @@ export default function Learn() {
                       <ellipse cx="40" cy="52" rx="24" ry="20" fill="#9AA8A6" />
                       <ellipse cx="46" cy="57" rx="13" ry="12" fill="#C9D2D0" />
                       <path d="M22 48Q32 36 48 46Q40 60 22 48Z" fill="#7E8C8A" />
-                      <ellipse cx="49" cy="37" rx="12" ry="10" fill="#7FA38F" />
+                      <ellipse cx="49" cy="37" rx="12" ry="10" fill="var(--sage)" />
                       <circle cx="52" cy="26" r="12" fill="#8C9A98" />
                       <g className="ln-pip-eye">
                         <circle cx="56" cy="24" r="3.4" fill="#FFFFFF" />
@@ -759,7 +759,7 @@ export default function Learn() {
                 {tipOpen ? (
                   <div className={'ln-tip ' + ab(tipN, 'fx-popA', 'fx-popB')}>
                     <svg className="caret" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 10L11 1L21 10Z" fill="#FFFFFF" /><path d="M1 9L11 1L21 9" fill="none" stroke="#EADFCF" strokeWidth="2" strokeLinejoin="round" /></svg>
-                    <p><span className="ln-eyebrow coral">Pip's tip {(tipIdx % 3) + 1} of 3</span>{tipText}</p>
+                    <p><span className="ln-eyebrow coral">Tip {(tipIdx % tipsFor(subj).length) + 1} of {tipsFor(subj).length}</span>{tipText}</p>
                   </div>
                 ) : null}
               </div>
@@ -793,7 +793,7 @@ export default function Learn() {
                     <p className="ln-chips">
                       {pinfo.xp !== undefined ? (
                         <span className="ln-xp">
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="#7FA38F" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={STAR} /></svg>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--sage)" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={STAR} /></svg>
                           Up to +{pinfo.xp} XP
                         </span>
                       ) : null}

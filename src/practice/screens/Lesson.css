@@ -60,7 +60,7 @@
 /* eliminated: muted ink on a cream card (no opacity, so the text keeps its contrast) */
 .pa .ls-choice.is-struck { background: var(--bg); color: var(--muted); }
 .pa .ls-choice.is-struck .ls-opt { text-decoration: line-through; }
-.pa .ls-choice.is-picked { border-color: var(--primary); background: #EEF4F0; box-shadow: 0 4px 0 var(--primary); }
+.pa .ls-choice.is-picked { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); box-shadow: 0 4px 0 var(--primary); }
 .pa .ls-choice.is-picked .ls-letter { border-color: var(--primary); background: var(--primary); color: #FFFFFF; }
 .pa .ls-choice.is-right { border-color: var(--primary); background: var(--ok-tint); box-shadow: 0 4px 0 var(--primary); }
 .pa .ls-choice.is-right .ls-letter { border-color: var(--primary); background: var(--primary); color: #FFFFFF; }
@@ -89,17 +89,17 @@
 /* feedback sheet */
 .pa .ls-live { flex: none; }
 .pa .ls-sheet { padding: 14px 16px calc(20px + env(safe-area-inset-bottom, 0px)); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; gap: 8px; }
-.pa .ls-sheet.ok { background: var(--ok-tint); border-top: 2px solid #CFE0D6; }
+.pa .ls-sheet.ok { background: var(--ok-tint); border-top: 2px solid var(--sage-tint); }
 .pa .ls-sheet.no { background: var(--accent-tint); border-top: 2px solid #F3CDBF; }
 .pa .ls-sheet-top, .pa .ls-sheet-mid { display: flex; align-items: center; gap: 10px; }
 .pa .ls-sheet-mid { gap: 8px; }
 .pa .ls-pip {
-  flex: none; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; border: 2px solid #CFE0D6; overflow: hidden;
+  flex: none; width: 40px; height: 40px; border-radius: 50%; background: #FFFFFF; border: 2px solid var(--sage-tint); overflow: hidden;
   display: flex; align-items: center; justify-content: center; animation-delay: 160ms;
 }
 .pa .ls-sheet.no .ls-pip { border-color: #F3CDBF; }
 .pa .ls-say {
-  position: relative; padding: 5px 12px; background: #FFFFFF; border: 2px solid #CFE0D6; border-radius: 12px;
+  position: relative; padding: 5px 12px; background: #FFFFFF; border: 2px solid var(--sage-tint); border-radius: 12px;
   font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--ink); transform-origin: left center; animation-delay: 280ms;
 }
 .pa .ls-sheet.no .ls-say { border-color: #F3CDBF; }

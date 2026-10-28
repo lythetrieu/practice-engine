@@ -32,7 +32,7 @@
   border: 2px solid var(--line-2); border-radius: 18px; background: #FFFFFF; box-shadow: 0 4px 0 var(--line-2);
   color: var(--ink); font: 700 17px/1.2 var(--sans); text-align: left;
 }
-.pa .ft-opt.on { border-color: var(--primary); background: #EEF4F0; box-shadow: 0 4px 0 var(--primary); }
+.pa .ft-opt.on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); box-shadow: 0 4px 0 var(--primary); }
 .pa .ft-opt-title { display: block; }
 .pa .ft-radio { float: right; width: 22px; height: 22px; margin: -1px -2px -6px 8px; border-radius: 50%; border: 2px solid #A9A296; display: flex; align-items: center; justify-content: center; }
 .pa .ft-radio span { width: 12px; height: 12px; border-radius: 50%; background: transparent; }
@@ -152,7 +152,7 @@
 .pa .ft-times .ft-radio { width: 18px; height: 18px; margin: 0 -2px -4px 4px; }
 .pa .ft-times .ft-radio span { width: 10px; height: 10px; }
 .pa .ft-times .ft-opt-sub { font-size: 12px; padding-top: 3px; }
-.pa .ft-resume { padding: 12px 14px 14px; border-radius: 18px; background: #EEF4F0; border: 2px solid var(--primary); display: grid; gap: 6px; }
+.pa .ft-resume { padding: 12px 14px 14px; border-radius: 18px; background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); border: 2px solid var(--primary); display: grid; gap: 6px; }
 .pa .ft-resume h2 { margin: 0; font-size: 16px; line-height: 1.25; }
 .pa .ft-resume p { margin: 0; font-size: 15px; line-height: 1.3; color: var(--muted); }
 .pa .ft-resume-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 4px; }

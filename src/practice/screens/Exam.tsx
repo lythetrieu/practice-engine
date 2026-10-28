@@ -7,7 +7,7 @@
 // pack's benchmarks, the weakest skills with a lesson to practice each, and every miss goes to Review.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../ctx';
-import { config, sectionName } from '../../pack';
+import { config, sectionName, sectionShort } from '../../pack';
 import { compare } from '../../pack/scoring';
 import { stepById, passageOf, rawBank } from '../levels/index';
 import { blank, ready, type Ans } from '../levels/grade';
@@ -21,7 +21,8 @@ import './Lesson.css';
 import './Level.css';
 import './Exam.css';
 
-const LOW = 5 * 60;   // the clock turns to the warning color with 5 minutes left
+/** The clock turns to the warning color with 5 minutes left, or a fifth of a shorter clock. */
+const lowAt = (full: number | null) => Math.min(5 * 60, Math.round((full ?? 0) / 5));
 
 export default function Exam() {
   const { go, route, p } = useApp();
@@ -115,7 +116,7 @@ function Run({ save, setSave, onDone }: { save: ExamSave; setSave: (s: ExamSave 
       </button>
       <p className="ex-where"><b>{sectionName(sec.id)}</b><span>Section {save.sec + 1} of {plan.sections.length}</span></p>
       {save.left !== null && save.phase !== 'intro'
-        ? <p className={'ex-clock' + (save.left <= LOW ? ' is-low' : '')} role="timer" aria-live="off"><span className="sr">Time left </span>{clock(save.left)}</p>
+        ? <p className={'ex-clock' + (save.left <= lowAt(per ? sec.seconds : plan.totalSeconds) ? ' is-low' : '')} role="timer" aria-live="off"><span className="sr">Time left </span>{clock(save.left)}</p>
         : save.left === null ? <p className="ex-clock is-off">No clock</p> : null}
     </header>
   );
@@ -280,13 +281,13 @@ function Results({ rec }: { rec: TestRec }) {
         </section>
       ) : null}
       <section className="ex-card" aria-labelledby="ex-sec-h">
-        <h2 id="ex-sec-h">By section</h2>
+        <h2 id="ex-sec-h">{top ? 'By section' : `${S.label} by section`}</h2>
         <ul className="ex-secs">
           {rec.sections.map((s) => {
             const e = est?.sections.find((x) => x.id === s.id);
             return (
               <li key={s.id}>
-                <span className="ex-sec-name">{sectionName(s.id)}</span>
+                <span className="ex-sec-name">{sectionShort(s.id)}</span>
                 <span className="ex-sec-bar" aria-hidden="true"><span style={{ width: `${s.total ? (100 * s.right) / s.total : 0}%` }} /></span>
                 <span className="ex-sec-num">{s.right}/{s.total}{e ? <small> · {e.score}</small> : null}</span>
               </li>

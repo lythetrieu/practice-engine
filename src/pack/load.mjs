@@ -47,11 +47,17 @@ export function loadPack(dir) {
     }
   };
   /** Checks a value against a schema; records every issue under the file. `name` turns an array index into an id. */
-  const check = (schema, value, file, name) => {
+  const check = (schema, value, file, name, prefix = '') => {
     const r = schema.safeParse(value);
     if (r.success) return r.data;
-    for (const issue of r.error.issues) err(file, where(issue.path, value, name), issue.message);
+    for (const issue of r.error.issues) err(file, [prefix, where(issue.path, value, name)].filter(Boolean).join(' › '), issue.message);
     return null;
+  };
+  /** A path inside the pack, or null (and an error) when it points outside it. */
+  const inside = (file, where0, p) => {
+    const full = path.resolve(dir, p);
+    if (full !== dir && !full.startsWith(dir + path.sep)) { err(file, where0, `path "${p}" points outside the pack`); return null; }
+    return full;
   };
   const files = (sub) => {
     const d = path.join(dir, sub);
@@ -79,7 +85,8 @@ export function loadPack(dir) {
   for (const wd of Array.isArray(curRaw?.worlds) ? curRaw.worlds : []) {
     for (const ls of Array.isArray(wd?.lessons) ? wd.lessons : []) {
       if (typeof ls?.teach !== 'string') continue;
-      const f = path.join(dir, ls.teach);
+      const f = inside('curriculum.yaml', `${wd.name} › ${ls.title}`, ls.teach);
+      if (!f) { delete ls.teach; continue; }
       if (!existsSync(f)) { err('curriculum.yaml', `${wd.name} › ${ls.title}`, `teach file not found: ${ls.teach}`); delete ls.teach; continue; }
       const t = read(f);
       if (t === null) delete ls.teach; else ls.teach = t;
@@ -106,7 +113,7 @@ export function loadPack(dir) {
     const list = Array.isArray(v) ? v : Array.isArray(v?.questions) ? v.questions : null;
     if (!list) { err(rel(f), '', 'a question file holds a list of questions (or `questions:` with a list)'); continue; }
     list.forEach((item, i) => {
-      const ok = check(questionSchema, item, rel(f), () => item?.id ?? `question #${i + 1}`);
+      const ok = check(questionSchema, item, rel(f), null, String(item?.id ?? `question #${i + 1}`));
       if (ok) questions.push({ ...ok, file: rel(f) });
     });
   }
@@ -132,9 +139,9 @@ export function loadPack(dir) {
       stack.push(...(skills[x]?.requires || []));
     }
   }
-  const brandLogo = path.join(dir, config.brand.logo);
+  const brandLogo = inside('pack.yaml', 'brand.logo', config.brand.logo);
   let logo = '';
-  if (!existsSync(brandLogo)) err('pack.yaml', 'brand.logo', `file not found: ${config.brand.logo}`);
+  if (!brandLogo) { /* recorded */ } else if (!existsSync(brandLogo)) err('pack.yaml', 'brand.logo', `file not found: ${config.brand.logo}`);
   else { logo = readFileSync(brandLogo, 'utf8'); svgProblems(logo).forEach((m) => err(config.brand.logo, '', m)); }
 
   for (const t of config.fullTest.sections) {
@@ -166,8 +173,8 @@ export function loadPack(dir) {
     if (qn.passage && !passages[qn.passage]) fail(`passage "${qn.passage}" not found in passages/`);
     let fig;
     if (qn.figure) {
-      const fp = path.join(dir, qn.figure);
-      if (!existsSync(fp)) fail(`figure not found: ${qn.figure}`);
+      const fp = inside(file, w, qn.figure);
+      if (!fp) { /* recorded */ } else if (!existsSync(fp)) fail(`figure not found: ${qn.figure}`);
       else { fig = readFileSync(fp, 'utf8'); svgProblems(fig).forEach((m) => fail(`${qn.figure}: ${m}`)); }
     }
     if (qn.html) htmlProblems(qn.prompt).forEach((m) => fail(`prompt: ${m}`));
@@ -389,7 +396,8 @@ export function toStep(q, fail) {
     }
     case 'estimate': {
       if (q.answer < q.min || q.answer > q.max) fail(`answer ${q.answer} is outside ${q.min}–${q.max}`);
-      return { ...base, kind: 'estimate', min: q.min, max: q.max, step: q.step, answer: q.answer, close: q.close, ...(q.prefix ? { prefix: q.prefix } : {}), ...(q.suffix ? { suffix: q.suffix } : {}) };
+      // a guess on a slider is never right or wrong: an estimate step is not scored, so it never enters a test
+      return { ...base, graded: false, kind: 'estimate', min: q.min, max: q.max, step: q.step, answer: q.answer, close: q.close, ...(q.prefix ? { prefix: q.prefix } : {}), ...(q.suffix ? { suffix: q.suffix } : {}) };
     }
   }
   fail(`unknown type "${q.type}"`);

@@ -40,7 +40,7 @@ export function Hud() {
       </button>
       <button type="button" className="pa-hud-btn" onClick={() => toggle('xp')} aria-expanded={tip?.which === 'xp'}>
         <span className="pa-hud-badge xp">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="#7FA38F" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={STAR} /></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--sage)" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={STAR} /></svg>
           {xp}<span className="sr"> XP this week</span>
         </span>
       </button>

@@ -1,0 +1,167 @@
+# Practice Engine
+
+A practice-test app for any exam. You bring a **test pack** (a config file plus your questions); the engine gives you the
+whole app around it:
+
+- a phone-first practice app with a map of short lessons (warm-up, learn card, guided steps, practice, find-the-mistake,
+  boss question), XP, streaks, daily quests, badges and spaced review of mistakes;
+- an adaptive tutor: placement check, unit checks with gap probes, a plan, and skills that come back when they are due;
+- a timed full practice test with your exam's sections, clock rules and time options, then a score estimate on your
+  exam's scale, a comparison with your benchmarks and the skills to practice next;
+- parent accounts (sign-in by email code), up to 3 children per account with their own logins, progress synced across
+  devices, and a parent report;
+- a landing page with SEO tags built from the pack;
+- offline play after the first visit, and an installable app.
+
+It runs on Cloudflare Workers with a D1 database. Building never needs a database: the pack is read from disk.
+
+| SHSAT sample pack | ISEE demo pack |
+|---|---|
+| ![](docs/screenshots/shsat-2-map.jpg) | ![](docs/screenshots/isee-2-map.jpg) |
+| ![](docs/screenshots/shsat-5-fulltest.jpg) | ![](docs/screenshots/isee-4-fulltest.jpg) |
+
+Same code, two packs: different sections, timing, question types, score scale, colors and logo.
+
+## Quickstart
+
+You need Node 22.12 or newer.
+
+```bash
+npm install
+```
+
+```bash
+cp .dev.vars.example .dev.vars
+```
+
+Open `.dev.vars` and set `PASSWORD_PEPPER` to a long random string (the file explains how to make one).
+
+```bash
+npm run db:migrate:local
+```
+
+```bash
+npm run dev
+```
+
+That runs the default pack, `packs/shsat-sample`, at http://localhost:4321. The app is at `/app/`. Under `npm run dev`
+you can open it as a guest; sign-in codes are printed in the terminal instead of emailed.
+
+Pick another pack with `--pack` (a folder name under `packs/`, or a path):
+
+```bash
+npm run dev -- --pack demo-isee
+```
+
+The `PACK` environment variable works too (`PACK=demo-isee npm run dev`).
+
+Check a pack without running anything:
+
+```bash
+npm run validate -- --pack demo-isee
+```
+
+`npm run validate -- --all` checks every pack, and `npm test` runs the validator's tests.
+
+## Make your own pack
+
+```bash
+cp -r packs/demo-isee packs/my-exam
+```
+
+Edit `packs/my-exam/pack.yaml` (name, sections, full test, scoring, colors), `skills.yaml`, `curriculum.yaml`, and put
+your questions in `packs/my-exam/questions/`. Then:
+
+```bash
+npm run dev -- --pack my-exam
+```
+
+While the dev server runs, every save in the pack folder reloads the app; a mistake shows in the terminal and in the
+browser, and the last good version keeps running. [docs/authoring-a-pack.md](docs/authoring-a-pack.md) explains every
+field and every question type.
+
+Write your own questions. Do not copy or reword questions from official tests, prep books or other sites.
+
+## What is in a pack
+
+```
+packs/my-exam/
+  pack.yaml          the exam: name, sections, question types allowed, practice settings, full test, scoring,
+                     test dates, tips, brand colors and logo, landing page text
+  skills.yaml        skill tags, their section, and which skills each one builds on
+  curriculum.yaml    the map: worlds per section, lessons per world (the skills each lesson draws on), teaching steps
+  questions/*.yaml   the questions (13 types: multiple choice, multiple response, grid-in, drop-down, drag into blanks,
+                     sort, put in order, tap the sentence, number line, plot points, find the mistake, table, estimate)
+  passages/*.yaml    reading passages
+  brand/logo.svg     the logo (also the favicon and app icon)
+```
+
+## Deploy to Cloudflare Workers and D1
+
+You need a Cloudflare account and `npx wrangler login` once.
+
+1. Create the database and copy the `database_id` it prints into `wrangler.jsonc` (`d1_databases`). Rename the Worker
+   (`name`) and the database if you like.
+
+   ```bash
+   npx wrangler d1 create practice-engine
+   ```
+
+2. Create the tables:
+
+   ```bash
+   npm run db:migrate:remote
+   ```
+
+3. Set the password pepper (a new random string, not the one in your `.dev.vars`):
+
+   ```bash
+   npx wrangler secret put PASSWORD_PEPPER
+   ```
+
+4. Email sign-in uses Cloudflare Email Service. Onboard your sending domain in the Cloudflare dashboard (Email Service >
+   Email Sending), then set `MAIL_FROM` in `wrangler.jsonc` to an address on that domain. Without it, sign-in answers
+   "not set up yet" (a deployed site never prints codes to the logs).
+
+5. Build with your pack and deploy:
+
+   ```bash
+   npm run build -- --pack my-exam
+   ```
+
+   ```bash
+   npm run deploy
+   ```
+
+   The Astro Cloudflare adapter copies `wrangler.jsonc` into the build, so build again after you change it. One Worker
+   serves one pack; to run two exams, deploy two Workers (each with its own name and database).
+
+Optional: set `site.url` in `pack.yaml` for canonical links and the sitemap; add `routes` in `wrangler.jsonc` for your
+own domain; set `TURNSTILE_SITE_KEY`, `TURNSTILE_HOSTNAMES` and the `TURNSTILE_SECRET` secret to turn on the bot check
+for sign-in and reports; set `ALERT_EMAIL` to get an email when someone reports a problem.
+
+## Project layout
+
+```
+packs/                 test packs (shsat-sample: 20 questions, demo-isee: 10)
+src/pack/              the pack format (schema.mjs), loader and validator (load.mjs), Vite plugin (vite.mjs),
+                       score estimates (scoring.ts)
+src/practice/          the practice app (React): screens/, levels/ (activities and grading), tutor/ (adaptive
+                       tutor), exam/ (full test: build, save, results), store.ts (progress, XP, streaks, badges)
+src/lib/server/        accounts, sessions, children and their logins, progress sync, parent summary
+src/pages/             landing page, /app/, /account/ (parents), /student/ (children), /api/
+migrations/            the D1 schema
+scripts/pack.mjs       validate / dev / build with a pack
+scripts/build-sw.mjs   the offline service worker, made after each build
+```
+
+## Children's privacy
+
+The engine keeps a few rules on by default for apps used by children: students only tap and choose (no free-text
+answers or messages), no prices on screens a child sees, an account is made only by a parent who confirms they are a
+parent or guardian, and server data older than 12 months is deleted every day. You are still responsible for your own
+privacy notice and terms; the engine does not ship them.
+
+## License
+
+Not chosen yet.

@@ -1,11 +1,11 @@
 // "Your plan" on Home (TUTOR_PLAN.md): what the tutor suggests next, in order. Set a goal, find a starting point
 // (placement check), close the gaps checks found, then the skills due for review. Every row is one tap to play.
 import { useApp } from '../ctx';
-import { LESSONS, type Subject } from '../curriculum';
+import { SUBJECT_NAME, SUBJECTS, LESSONS, type Subject } from '../curriculum';
 import { today, last7, practicedOn, dueMistakes, resumable, REVIEW_ROUND, type Progress } from '../store';
 import { stopItems } from '../levels/index';
 import { dueSkills, openPlan, type PlanItem } from '../tutor/model';
-import { placementId, practicePlan, PRACTICE_ID } from '../tutor/pick';
+import { PLACEMENT_LEN, placementId, practicePlan, PRACTICE_ID } from '../tutor/pick';
 import { dayLabel } from './TutorResult';
 import './TutorPlan.css';
 
@@ -34,10 +34,10 @@ export function planRows(p: Progress): { rows: Row[]; upcoming: string | undefin
   if (ip && ip.kind === 'review') rows.push({ href: '#play/review', title: 'Finish your review', sub: `Question ${ip.answers.length + 1} of ${ip.qids.length} · answers saved`, tone: 'due', go: 'Resume' });
   const has = (s: Subject) => Object.values(LESSONS).some((l) => l.subject === s && stopItems(l.id).length > 0);
   if (!t.goal) rows.push({ href: '#start', title: 'Make your plan', sub: 'Your test day and goal · 1 minute', tone: 'goal', go: 'Start' });
-  const first: Subject = t.goal?.first ?? 'math';
-  for (const s of [first, first === 'math' ? 'ela' : 'math'] as Subject[]) {
+  const first: Subject = t.goal?.first && SUBJECTS.includes(t.goal.first) ? t.goal.first : SUBJECTS[0];
+  for (const s of [first, ...SUBJECTS.filter((x) => x !== first)]) {
     if (!t.placement[s] && has(s) && rows.length < 2) {
-      rows.push({ href: `#play/${placementId(s)}`, title: `Find your ${s === 'math' ? 'math' : 'ELA'} starting point`, sub: 'Placement check · up to 12 questions', tone: 'place', go: 'Start' });
+      rows.push({ href: `#play/${placementId(s)}`, title: `Find your ${SUBJECT_NAME[s]} starting point`, sub: `Placement check · up to ${PLACEMENT_LEN[s]} questions`, tone: 'place', go: 'Start' });
       break;
     }
   }

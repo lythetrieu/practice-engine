@@ -28,16 +28,16 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 const QUEST_LOOK: Record<string, { icon: string; bg: string; ink: string }> = {
   answer: { icon: 'M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM12 11.2a.8.8 0 1 0 0 1.6a.8.8 0 1 0 0-1.6z', bg: 'var(--accent-tint)', ink: 'var(--accent-ink)' },
   run: { icon: 'M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z', bg: '#F2ECE2', ink: '#1D2320' },
-  time: { icon: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 7.5V12l3 2', bg: '#E3EDE6', ink: 'var(--primary)' },
+  time: { icon: 'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17zM12 7.5V12l3 2', bg: 'var(--ok-tint)', ink: 'var(--primary)' },
 };
 
 const CHEST_PENDING = { body: '#E9E2D6', edge: '#A9A296', band: '#D3C9B9', latch: '#A9A296' };
-const CHEST_READY = { body: 'var(--primary)', edge: 'var(--primary-edge)', band: '#7FA38F', latch: 'var(--accent)' };
+const CHEST_READY = { body: 'var(--primary)', edge: 'var(--primary-edge)', band: 'var(--sage)', latch: 'var(--accent)' };
 
 // 6 sparkles fanning up and out of the chest (the lid center is about x 30, y 12 in the 60 px button)
 const SPARKS = [-80, -48, -16, 16, 48, 80].map((angle, i) => {
   const size = i % 2 ? 9 : 12;
-  return { angle, size, left: 30 - size / 2, top: 12 - size / 2, color: i % 2 ? '#7FA38F' : 'var(--accent)', delay: 80 + (i % 3) * 40 };
+  return { angle, size, left: 30 - size / 2, top: 12 - size / 2, color: i % 2 ? 'var(--sage)' : 'var(--accent)', delay: 80 + (i % 3) * 40 };
 });
 
 const RING = 2 * Math.PI * 15;      // daily-goal ring (r 15)

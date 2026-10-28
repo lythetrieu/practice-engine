@@ -2,7 +2,7 @@
 // added to the plan, where a placement check starts the student, whether a skill check stuck, and each practiced
 // skill's next review day. Complete.tsx shows it under the streak card and takes its title and buttons from here.
 import type { ReactNode } from 'react';
-import { LESSONS, WORLDS } from '../curriculum';
+import { SUBJECT_NAME, SUBJECTS, LESSONS, WORLDS } from '../curriculum';
 import { parseDay, type Finish, type Report, type Progress } from '../store';
 import { MASTERY_LABEL, type Mastery } from '../tutor/model';
 import { skillRound, skillId, FIX_ID, placementId } from '../tutor/pick';
@@ -41,8 +41,8 @@ export function tutorActions(f: Finish, r: Report, p: Progress): { href: string;
   }
   if (f.kind === 'placement' && t?.placement) {
     if (t.placement.start) out.push({ href: `#play/${t.placement.start}`, label: 'Start here' });
-    const other = t.placement.subject === 'math' ? 'ela' : 'math';
-    if (!p.tutor.placement[other]) out.push({ href: `#play/${placementId(other)}`, label: other === 'ela' ? 'Placement check: ELA' : 'Placement check: Math', ghost: true });
+    const other = SUBJECTS.find((x) => x !== t.placement!.subject && !p.tutor.placement[x]);
+    if (other) out.push({ href: `#play/${placementId(other)}`, label: `Placement check: ${SUBJECT_NAME[other]}`, ghost: true });
     out.push({ href: '#home', label: 'Home', ghost: true });
     return out;
   }
@@ -116,7 +116,7 @@ export function TutorCard({ f, r, p }: { f: Finish; r: Report; p: Progress }) {
     const pl = t.placement;
     const known = pl.known.slice(0, 4), gaps = pl.gaps.slice(0, 4);
     return (
-      <Card h={pl.subject === 'math' ? 'Your math starting point' : 'Your ELA starting point'}>
+      <Card h={`Your ${SUBJECT_NAME[pl.subject] ?? ''} starting point`}>
         {pl.start ? (
           <a className="tr-start press" href={`#play/${pl.start}`}>
             <span className="tr-start-w">{where(pl.start)}</span>
@@ -176,7 +176,7 @@ export function Saves({ n, max = 2 }: { n: number; max?: number }) {
     <span className="tr-saves" role="img" aria-label={`${n} of ${max} streak saves`}>
       {Array.from({ length: max }, (_, i) => (
         <svg key={i} className="tr-shield" viewBox="0 0 20 22" aria-hidden="true">
-          <path d="M10 1.5 2.5 4.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill={i < n ? '#7FA38F' : '#F2ECE2'} stroke={i < n ? '#4F7A66' : '#D3C9B9'} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M10 1.5 2.5 4.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill={i < n ? 'var(--sage)' : '#F2ECE2'} stroke={i < n ? '#4F7A66' : '#D3C9B9'} strokeWidth="1.6" strokeLinejoin="round" />
           {i < n ? <path d="M6.5 11l2.4 2.4 4.6-5" fill="none" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /> : null}
         </svg>
       ))}

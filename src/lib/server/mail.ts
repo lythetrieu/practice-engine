@@ -2,8 +2,9 @@
    welcome note sent when an account is made. Transactional only, never marketing. The sender is MAIL_FROM
    (wrangler.jsonc vars) with the site's name from the pack; the sending domain must be onboarded in Cloudflare
    (Email Service > Email Sending) before the first send.
-   Local development has no email service: under `astro dev`, or when the EMAIL binding is missing, the message
-   is not sent. The sign-in code is printed in the server console instead, so sign-in still works. */
+   Local development has no email service: under `astro dev` the message is not sent and the sign-in code is printed
+   in the server console instead, so sign-in still works. A deployed Worker without the EMAIL binding refuses to send
+   (a code in the logs would let anyone who reads them sign in). */
 import { config } from '../../pack';
 import { bindings } from './env';
 import { HttpError } from './http';
@@ -16,11 +17,12 @@ export const maskEmail = (email: string) => {
   return at < 1 ? '***' : `${email[0]}***${email.slice(at)}`;
 };
 
-/** True when emails are only simulated (printed in the console). */
-const simulated = () => import.meta.env.DEV || !bindings.EMAIL;
+/** True when emails are only simulated (printed in the console): `astro dev` only. */
+const simulated = () => import.meta.env.DEV;
 
 async function send(to: string, subject: string, text: string, html: string) {
-  if (simulated() || !bindings.EMAIL) return;
+  if (simulated()) return;
+  if (!bindings.EMAIL) throw new HttpError(503, 'Email sign-in is not set up on this site yet.');
   try {
     await bindings.EMAIL.send({ to, from: { email: bindings.MAIL_FROM || 'login@example.com', name: config.name }, subject, text, html });
   } catch (e) {

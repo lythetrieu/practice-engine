@@ -97,7 +97,7 @@
 .pa .me-chip-n {
   min-width: 20px; padding: 0 6px; border-radius: 999px; background: #FFFFFF; color: var(--muted); font-size: 12px; line-height: 18px; text-align: center;
 }
-.pa .me-chip.on .me-chip-n { background: #2B5F49; color: #FFFFFF; }
+.pa .me-chip.on .me-chip-n { background: color-mix(in srgb, var(--primary) 85%, #FFFFFF); color: #FFFFFF; }
 
 /* grid */
 .pa .me-grid { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; align-content: start; }

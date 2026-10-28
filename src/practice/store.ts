@@ -507,7 +507,7 @@ export function badgeProgress(p: Progress): Record<string, { now: number; max: n
       ? { now: 1, max: 1 }
       : { now: 0, max: 1, note: bestLesson.of ? `Best: ${bestLesson.best} of ${bestLesson.of}` : undefined },
     'comeback-kid': { now: Math.min(p.fixed, 10), max: 10 },
-    'test-day-ready': { now: Math.min(p.tools.length, 5), max: 5 },
+    'test-day-ready': { now: p.tests.some((x) => config.fullTest.timeOptions.find((o) => o.id === x.mode)?.factor != null) ? 1 : 0, max: 1 },
     'xp-1000': { now: Math.min(p.xp, 1000), max: 1000 },
     'full-length': { now: Math.min(p.fullTests, 1), max: 1 },
   };

@@ -27,12 +27,12 @@ export function ParkMap({ trail }: { trail: string }) {
       </g>
       <ellipse cx="72" cy="628" rx="50" ry="25" fill="#CFE3E0" stroke="#B2D1CC" strokeWidth="3" />
       <path d="M50 624q8-5 16 0M76 634q8-5 16 0" fill="none" stroke="#E6F0EE" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M118 616v-12M123 618v-17M128 617v-10" fill="none" stroke="#7FA38F" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M118 616v-12M123 618v-17M128 617v-10" fill="none" stroke="var(--sage)" strokeWidth="2.5" strokeLinecap="round" />
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d={d} stroke="#D8C8AE" strokeWidth="40" />
         <path d={d} stroke="#F7F0E3" strokeWidth="32" />
         <path d={d} stroke="#E2D3BA" strokeWidth="3" strokeDasharray="3 12" />
-        <path d={trail} stroke="#7FA38F" strokeWidth="5" strokeDasharray="1 13" />
+        <path d={trail} stroke="var(--sage)" strokeWidth="5" strokeDasharray="1 13" />
       </g>
       <ellipse cx="40" cy="248" rx="14.4" ry="4" fill="#D2E2CA" /><rect x="37.5" y="228.8" width="5" height="19.2" rx="2" fill="#9C8B73" /><circle cx="40" cy="222" r="17" fill="#A9CBA0" /><circle cx="34.4" cy="216.4" r="7.7" fill="#BCD8B3" /><ellipse cx="352" cy="322" rx="14.4" ry="4" fill="#D2E2CA" /><rect x="349.5" y="302.8" width="5" height="19.2" rx="2" fill="#9C8B73" /><circle cx="352" cy="296" r="17" fill="#A9CBA0" /><circle cx="346.4" cy="290.4" r="7.7" fill="#BCD8B3" /><ellipse cx="30" cy="428" rx="12.8" ry="4" fill="#D2E2CA" /><rect x="27.5" y="410" width="5" height="18" rx="2" fill="#9C8B73" /><circle cx="30" cy="404" r="15" fill="#A9CBA0" /><circle cx="25.1" cy="399.1" r="6.8" fill="#BCD8B3" /><ellipse cx="358" cy="499" rx="13.6" ry="4" fill="#D2E2CA" /><rect x="355.5" y="480.4" width="5" height="18.6" rx="2" fill="#9C8B73" /><circle cx="358" cy="474" r="16" fill="#A9CBA0" /><circle cx="352.7" cy="468.7" r="7.2" fill="#BCD8B3" /><ellipse cx="346" cy="667" rx="15.3" ry="4" fill="#D2E2CA" /><rect x="343.5" y="647.2" width="5" height="19.8" rx="2" fill="#9C8B73" /><circle cx="346" cy="640" r="18" fill="#A9CBA0" /><circle cx="340.1" cy="634.1" r="8.1" fill="#BCD8B3" /><ellipse cx="236" cy="154" rx="11" ry="4" fill="#D2E2CA" /><rect x="233.5" y="137.2" width="5" height="16.8" rx="2" fill="#9C8B73" /><circle cx="236" cy="132" r="13" fill="#A9CBA0" /><circle cx="231.7" cy="127.7" r="5.9" fill="#BCD8B3" /><ellipse cx="20" cy="582" rx="11" ry="4" fill="#D2E2CA" /><rect x="17.5" y="565.2" width="5" height="16.8" rx="2" fill="#9C8B73" /><circle cx="20" cy="560" r="13" fill="#A9CBA0" /><circle cx="15.7" cy="555.7" r="5.9" fill="#BCD8B3" /><circle cx="308.3" cy="332.2" r="8.8" fill="#A9CBA0" /><circle cx="321.5" cy="330" r="11" fill="#A9CBA0" /><circle cx="318.2" cy="326.7" r="5" fill="#BCD8B3" /><circle cx="63" cy="332" r="8" fill="#A9CBA0" /><circle cx="75" cy="330" r="10" fill="#A9CBA0" /><circle cx="72" cy="327" r="4.5" fill="#BCD8B3" /><circle cx="293" cy="612" r="8" fill="#A9CBA0" /><circle cx="305" cy="610" r="10" fill="#A9CBA0" /><circle cx="302" cy="607" r="4.5" fill="#BCD8B3" /><circle cx="205.7" cy="471.8" r="7.2" fill="#A9CBA0" /><circle cx="216.5" cy="470" r="9" fill="#A9CBA0" /><circle cx="213.8" cy="467.3" r="4" fill="#BCD8B3" /><circle cx="64" cy="160" r="3.5" fill="var(--accent)" /><circle cx="72" cy="166" r="3" fill="#FFFFFF" /><circle cx="326" cy="232" r="3.5" fill="#FFFFFF" /><circle cx="334" cy="238" r="3" fill="var(--accent)" /><circle cx="40" cy="470" r="3.5" fill="#FFFFFF" /><circle cx="48" cy="476" r="3" fill="var(--accent)" /><circle cx="330" cy="548" r="3.5" fill="var(--accent)" /><circle cx="338" cy="554" r="3" fill="#FFFFFF" /><circle cx="238" cy="662" r="3.5" fill="#FFFFFF" /><circle cx="246" cy="668" r="3" fill="var(--accent)" /><circle cx="196" cy="404" r="3.5" fill="var(--accent)" /><circle cx="204" cy="410" r="3" fill="#FFFFFF" /><path d="M24 290l3-7 3 7M80 252l3-7 3 7M300 196l3-7 3 7M366 380l3-7 3 7M204 560l3-7 3 7M110 556l3-7 3 7M300 520l3-7 3 7M60 690l3-7 3 7M262 300l3-7 3 7M90 112l3-7 3 7" fill="none" stroke="#C6DABE" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -52,7 +52,7 @@ export function BridgeMap({ fog, trail }: { fog: boolean; trail: string }) {
         <path d={d} stroke="#9C8B73" strokeWidth="42" />
         <path d={d} stroke="#E2D3BA" strokeWidth="34" />
         <path d={d} stroke="#CDBB9E" strokeWidth="34" strokeDasharray="2.5 9" strokeLinecap="butt" />
-        <path d={trail} stroke="#7FA38F" strokeWidth="5" strokeDasharray="1 13" />
+        <path d={trail} stroke="var(--sage)" strokeWidth="5" strokeDasharray="1 13" />
       </g>
       {fog ? <rect width="390" height="1600" fill="var(--bg)" opacity=".38" /> : null}
     </svg>

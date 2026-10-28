@@ -3,7 +3,7 @@
 // Ids and numbers only: no free text is ever stored. Answers wait in an outbox in localStorage (a phone that is offline,
 // or a tab closed too early, loses nothing) and go up in batches of at most 200. A guest (not signed in) gets a 401 and
 // the rows are dropped; a 4xx other than 429 drops the batch, anything else is tried again on the next call.
-export const OUTBOX_KEY = 'prepcat.answerlog.v1';
+export const OUTBOX_KEY = 'pe.answerlog.v1';
 const CAP = 2000;          // rows kept in the outbox; the oldest go first
 const BATCH = 200;         // rows per request (the server accepts at most 200)
 

@@ -209,7 +209,7 @@ function PipHead() {
       <ellipse cx="40" cy="52" rx="24" ry="20" fill="#9AA8A6" />
       <ellipse cx="46" cy="57" rx="13" ry="12" fill="#C9D2D0" />
       <path d="M22 48Q32 36 48 46Q40 60 22 48Z" fill="#7E8C8A" />
-      <ellipse cx="49" cy="37" rx="12" ry="10" fill="#7FA38F" />
+      <ellipse cx="49" cy="37" rx="12" ry="10" fill="var(--sage)" />
       <circle cx="52" cy="26" r="12" fill="#8C9A98" />
       <circle cx="56" cy="24" r="3.4" fill="#FFFFFF" />
       <circle cx="57" cy="24" r="1.9" fill="#1D2320" />
@@ -349,7 +349,7 @@ function Play({ s }: { s: Setup }) {
           ) : null}
           {isRight ? (
             <p key={q} className="ls-xp fx-float" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="#7FA38F" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={STAR} /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--sage)" stroke="var(--primary)" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d={STAR} /></svg>
               +{XP_PER_CORRECT} XP
             </p>
           ) : null}
@@ -421,7 +421,7 @@ function Play({ s }: { s: Setup }) {
             <div className="ls-sheet-top">
               <span className="ls-pip fx-pop" aria-hidden="true"><PipHead /></span>
               <p className="ls-say fx-pop">
-                <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M8 0L0 7 8 14Z" fill="#FFFFFF" /><path d="M8 1L1 7 8 13" fill="none" stroke="#CFE0D6" strokeWidth="2" /></svg>
+                <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M8 0L0 7 8 14Z" fill="#FFFFFF" /><path d="M8 1L1 7 8 13" fill="none" stroke="var(--sage-tint)" strokeWidth="2" /></svg>
                 Nice!
               </p>
               <FlagButton className="ls-flag" onClick={() => { sfx('tap'); setReport(true); }} />

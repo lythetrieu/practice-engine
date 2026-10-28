@@ -116,7 +116,7 @@ export function appleDevice(): 'iPhone' | 'iPad' | null {
 // like whether the website is opened as a Home Screen Web App", https://webkit.org/blog/14403/updates-to-storage-policy/).
 // Firefox shows a permission prompt instead, so it is not asked. Asked once in the browser after a few
 // days of practice (never on the first open), and once more when the app runs installed.
-const PERSIST_KEY = 'prepcat.app.persist.v1';
+const PERSIST_KEY = 'pe.app.persist.v1';
 const PERSIST_AFTER_DAYS = 3;
 export function maybePersist(practiceDays: number) {
   if (!isBrowser) return;
@@ -179,7 +179,7 @@ export async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unava
 
 // The Home card that suggests installing (screens/Home.tsx): from the second day of practice, until it is
 // dismissed or used. One flag for this device, whoever is practicing.
-const CARD_KEY = 'prepcat.app.install.v1';
+const CARD_KEY = 'pe.app.install.v1';
 export function installCardDismissed(): boolean {
   try { return localStorage.getItem(CARD_KEY) === 'done'; } catch (e) { return true; }
 }

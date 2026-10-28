@@ -61,7 +61,7 @@
   border: 2px dashed var(--locked-edge); border-radius: 10px; background: #FFFFFF; font: 700 19px/36px var(--sans); color: var(--ink);
 }
 .pa .lv-fill.is-block .lv-slot { display: block; width: 100%; min-height: 52px; margin: 0 0 8px; text-align: left; font-size: 16px; line-height: 1.35; padding: 8px 12px; }
-.pa .lv-slot.is-ready { border-color: var(--primary); background: #EEF4F0; }
+.pa .lv-slot.is-ready { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); }
 .pa .lv-slot.is-full { border-style: solid; border-color: var(--primary); }
 .pa .lv-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
 .pa .lv-fill.is-block .lv-tiles { flex-direction: column; }
@@ -70,7 +70,7 @@
   font: 700 18px var(--sans); color: var(--ink); text-align: left;
 }
 .pa .lv-fill.is-block .lv-tile { font: 400 16px/1.35 var(--sans); padding: 10px 14px; }
-.pa .lv-tile.is-held, .pa .lv-card-chip.is-held { border-color: var(--primary); box-shadow: 0 4px 0 var(--primary); background: #EEF4F0; }
+.pa .lv-tile.is-held, .pa .lv-card-chip.is-held { border-color: var(--primary); box-shadow: 0 4px 0 var(--primary); background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); }
 .pa .lv-tile.is-used { visibility: hidden; }
 
 /* right/wrong marks shared by the activities */
@@ -113,7 +113,7 @@
 .pa .lv-card-chip small { display: block; font-weight: 700; color: var(--accent-ink); }
 .pa .lv-buckets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pa .lv-bucket { display: flex; flex-direction: column; gap: 8px; min-height: 140px; padding: 8px; border: 2px dashed var(--locked-edge); border-radius: 14px; background: var(--surface); }
-.pa .lv-bucket.is-ready { border-color: var(--primary); background: #EEF4F0; }
+.pa .lv-bucket.is-ready { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); }
 .pa .lv-bucket-head { min-height: 40px; padding: 4px 8px; border-radius: 10px; background: var(--primary); color: #FFFFFF; font-weight: 700; font-size: 15px; }
 .pa .lv-bucket-head[disabled] { background: var(--sage-edge); cursor: default; }
 .pa .lv-bucket-cards { display: flex; flex-direction: column; gap: 6px; }
@@ -146,7 +146,7 @@
   width: 100%; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; text-align: left; border: 2px solid var(--line-2); border-radius: 12px;
   background: #FFFFFF; box-shadow: 0 3px 0 var(--line-2); font: 400 17px/1.35 var(--sans);
 }
-.pa .lv-work-line.is-picked, .pa .lv-reason.is-picked, .pa .lv-hot-s.is-picked { border-color: var(--primary); background: #EEF4F0; }
+.pa .lv-work-line.is-picked, .pa .lv-reason.is-picked, .pa .lv-hot-s.is-picked { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 7%, #FFFFFF); }
 .pa .lv-work-n { flex: none; width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface); font: 700 13px var(--sans); color: var(--muted); }
 .pa .lv-reasons { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
 .pa .lv-reasons legend { margin-bottom: 6px; }
@@ -383,7 +383,7 @@
 .pa .lv-verdict-icon.ok { background: var(--primary); }
 .pa .lv-verdict-icon.no { background: #8A5A0B; }
 .pa .lv-sheet-top .ls-verdict, .pa .lv-sheet-top .ls-nq { flex: 1; min-width: 0; }
-.pa .lv-xp { flex: none; padding: 3px 10px; border-radius: 999px; background: #FFFFFF; color: var(--primary); font-weight: 700; font-size: 14px; border: 2px solid #CFE0D6; }
+.pa .lv-xp { flex: none; padding: 3px 10px; border-radius: 999px; background: #FFFFFF; color: var(--primary); font-weight: 700; font-size: 14px; border: 2px solid var(--sage-tint); }
 .pa .lv-why { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 2px solid rgba(29, 35, 32, .18); background: rgba(255, 255, 255, .7);
   font: 700 15px var(--sans); color: var(--ink); cursor: pointer; }
 .pa .lv-why.on { background: #FFFFFF; }
@@ -430,4 +430,4 @@
 .pa .lv-hints-old summary { cursor: pointer; font-size: 14px; font-weight: 700; color: var(--muted); }
 .pa .lv-hints-old ol { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--muted); }
 .pa .lv-hints > .lv-hint { margin: 0; }
-.pa .lv-hints-old + .lv-hint { padding-top: 8px; border-top: 1px solid #E3EDE6; }
+.pa .lv-hints-old + .lv-hint { padding-top: 8px; border-top: 1px solid var(--ok-tint); }

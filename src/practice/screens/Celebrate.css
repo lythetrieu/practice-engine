@@ -18,7 +18,7 @@
 .pa .cb-title { position: relative; margin: 8px 0 0; font-family: var(--serif); font-size: 32px; line-height: 1.15; font-weight: 700; animation: cbUp .45s cubic-bezier(.2, .9, .3, 1.2) .55s both; }
 .pa .cb-sub { position: relative; margin: 0; max-width: 340px; font-size: 17px; line-height: 1.4; opacity: .85; animation: cbUp .45s ease .75s both; }
 .pa .cb-skip { position: absolute; bottom: max(20px, env(safe-area-inset-bottom)); font-size: 13px; opacity: 0; animation: cbFade .4s ease 1.4s forwards; }
-.pa .cb-world .cb-skip, .pa .cb-mastered .cb-skip { color: #CFE0D6; }
+.pa .cb-world .cb-skip, .pa .cb-mastered .cb-skip { color: var(--sage-tint); }
 @keyframes cbUp { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
 @keyframes cbFade { to { opacity: .7; } }
 

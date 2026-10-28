@@ -62,6 +62,8 @@ export default defineConfig({
   site: SITE,
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  // no Astro sessions: accounts use their own cookies and D1 (src/lib/server/auth.ts), so no KV namespace is needed
+  session: false,
   output: 'static',
   adapter: cloudflare({ imageService: 'compile' }),
   integrations: [

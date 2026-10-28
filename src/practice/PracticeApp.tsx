@@ -474,7 +474,7 @@ function screenTitle(view: string, route: Route): string {
     case 'exam': return config.fullTest.title;
     case 'me': return 'Me';
     case 'done': return 'Results';
-    case 'level': return 'Sample levels';
+    case 'level': return 'Lesson preview';
     case 'start': return 'Make your plan';
     case 'play': {
       const L = LESSONS[route.args[0] || ''];

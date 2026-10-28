@@ -27,8 +27,8 @@ const num = (n: number) => n.toLocaleString('en-US');
 const DISC: Record<string, { bg: string; line: string }> = {
   milestone: { bg: '#FBF0CF', line: '#F6DB8E' },
   streak: { bg: '#FBE3DA', line: '#F6B9A6' },
-  world: { bg: '#E3EDE6', line: '#B9CFC2' },
-  skill: { bg: '#EEF4F0', line: '#CFE0D6' },
+  world: { bg: 'var(--ok-tint)', line: '#B9CFC2' },
+  skill: { bg: 'color-mix(in srgb, var(--primary) 7%, #FFFFFF)', line: 'var(--sage-tint)' },
 };
 
 // "6 of 7 days": the unit shown after the counts (singular when the goal is 1).

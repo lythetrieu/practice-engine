@@ -21,7 +21,7 @@ const rnd = (i: number, s: number) => {
   const x = Math.sin((i + 1) * 12.9898 + s * 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
-const CONFETTI_COLORS = ['var(--accent)', '#7FA38F', 'var(--primary)', 'var(--accent)', '#7FA38F', 'var(--primary)', '#EADFCF', '#FFFFFF'];
+const CONFETTI_COLORS = ['var(--accent)', 'var(--sage)', 'var(--primary)', 'var(--accent)', 'var(--sage)', 'var(--primary)', '#EADFCF', '#FFFFFF'];
 const piece = (i: number) => {
   const circle = rnd(i, 1) < 0.35;
   const bg = CONFETTI_COLORS[Math.floor(rnd(i, 2) * CONFETTI_COLORS.length)];
@@ -254,17 +254,17 @@ function Done({ f, r }: { f: Finish; r: Report }) {
         <div className={'cp-hero' + (hasStars ? ' has-stars' : '')}>
           {passed ? <svg className="cp-burst cp-burstin" width="354" height="112" viewBox="0 -8 354 112" aria-hidden="true" style={{ animationDelay: '120ms' }}>
             <rect x="40" y="18" width="12" height="6" rx="2" fill="var(--accent)" transform="rotate(-24 46 21)" />
-            <rect x="92" y="54" width="10" height="5" rx="2" fill="#7FA38F" transform="rotate(30 97 56)" />
+            <rect x="92" y="54" width="10" height="5" rx="2" fill="var(--sage)" transform="rotate(30 97 56)" />
             <circle cx="132" cy="22" r="4" fill="var(--primary)" />
-            <rect x="230" y="14" width="12" height="6" rx="2" fill="#7FA38F" transform="rotate(18 236 17)" />
+            <rect x="230" y="14" width="12" height="6" rx="2" fill="var(--sage)" transform="rotate(18 236 17)" />
             <circle cx="270" cy="58" r="5" fill="var(--accent)" />
             <rect x="306" y="28" width="10" height="5" rx="2" fill="var(--primary)" transform="rotate(-36 311 30)" />
             <circle cx="62" cy="70" r="3.5" fill="var(--accent)" />
             <circle cx="214" cy="76" r="3.5" fill="var(--primary)" />
           </svg> : null}
           <svg className="cp-medal" width="84" height="84" viewBox="143 14 68 68" aria-hidden="true">
-            <circle cx="177" cy="48" r="34" fill={passed ? '#E3EDE6' : 'var(--accent-tint)'} />
-            <circle cx="177" cy="48" r="31.5" fill="none" stroke={passed ? '#CFE0D6' : '#F3CDBF'} strokeWidth="3" />
+            <circle cx="177" cy="48" r="34" fill={passed ? 'var(--ok-tint)' : 'var(--accent-tint)'} />
+            <circle cx="177" cy="48" r="31.5" fill="none" stroke={passed ? 'var(--sage-tint)' : '#F3CDBF'} strokeWidth="3" />
             {passed
               ? <path className="cp-draw" d="M161 49l11 11 22-24" fill="none" stroke="var(--primary)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="50" style={{ animationDelay: '300ms' }} />
               : <g fill="none" stroke="var(--accent-ink)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round"><path d="M193 37a17 17 0 1 0 3.2 11" /><path d="M194 28v10h-10" /></g>}
@@ -314,7 +314,7 @@ function Done({ f, r }: { f: Finish; r: Report }) {
                 <li key={d.day}>
                   <span aria-hidden="true" className={d.isToday ? 'cp-today' : undefined}>{d.letter}</span>
                   <span className="cp-dotbox">
-                    {!d.on && d.saved ? <svg className="tr-shield" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1.5 2.5 4.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill="#CFE0D6" stroke="#4F7A66" strokeWidth="1.6" strokeLinejoin="round" /></svg> : null}
+                    {!d.on && d.saved ? <svg className="tr-shield" viewBox="0 0 20 22" aria-hidden="true"><path d="M10 1.5 2.5 4.5v6c0 4.6 3.2 8.4 7.5 10 4.3-1.6 7.5-5.4 7.5-10v-6z" fill="var(--sage-tint)" stroke="#4F7A66" strokeWidth="1.6" strokeLinejoin="round" /></svg> : null}
                     {d.on ? (
                       <span className={'cp-dot' + (d.isToday ? ' today fx-pop fx-ring' : '')} style={d.isToday ? { animationDelay: '700ms' } : undefined}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -409,7 +409,7 @@ function Unlock({ id, onClose, onSee }: { id: string; onClose: () => void; onSee
               <span key={i} className="cp-pivot" aria-hidden="true" style={{ transform: `rotate(${22.5 + i * 45}deg)` }}>
                 <span className="cp-spark" style={{ animationDelay: `${240 + (i % 3) * 30}ms` }}>
                   <span className="cp-twinkle" style={{ left: -size / 2, top: -R - size / 2, width: size, height: size, animationDelay: `${1000 + i * 170}ms` }}>
-                    <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: 'block' }}><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6z" fill={i % 2 ? '#7FA38F' : 'var(--accent)'} /></svg>
+                    <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: 'block' }}><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6-2.6 7.9-2.6-7.9L1.5 12l7.9-2.6z" fill={i % 2 ? 'var(--sage)' : 'var(--accent)'} /></svg>
                   </span>
                 </span>
               </span>
