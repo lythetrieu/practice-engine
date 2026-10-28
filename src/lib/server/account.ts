@@ -83,11 +83,18 @@ async function tombstone(D: D1Database, learner: string, at: string): Promise<D1
   return D.prepare('INSERT INTO erased_learners (id_hash, erased_at) VALUES (?1, ?2) ON CONFLICT(id_hash) DO NOTHING').bind(await sha256(learner), at);
 }
 
-/** Deletes a child's profile with every answer, progress copy and report saved under it. */
+/** The optional AI tutor's rows for a learner (migrations/0002_ai_tutor.sql): its log and the "does that make sense" answers.
+    They also go with the learner row (ON DELETE CASCADE); listing them keeps the erase explicit. */
+const tutorErase = (D: D1Database, learner: string): D1PreparedStatement[] => [
+  D.prepare('DELETE FROM tutor_feedback WHERE learner = ?1').bind(learner),
+  D.prepare('DELETE FROM ai_tutor_log WHERE learner = ?1').bind(learner),
+];
+
+/** Deletes a child's profile with every answer, progress copy, tutor row and report saved under it. */
 export async function removeChild(D: D1Database, userId: string, childId: unknown) {
   const c = await childOf(D, userId, childId);
   // The children row goes with the learner (ON DELETE CASCADE), and with it the child's sessions and links.
-  await D.batch([...eraseLearnerStatements(D, c.learner), await tombstone(D, c.learner, now())]);
+  await D.batch([...tutorErase(D, c.learner), ...eraseLearnerStatements(D, c.learner), await tombstone(D, c.learner, now())]);
 }
 
 /** The parent account a learner ID belongs to, or null for an anonymous browser. */
@@ -123,7 +130,7 @@ export async function deleteAccount(D: D1Database, userId: string) {
   if (!results.length) return; // already gone
   const email = results[0].email, learners = results.flatMap((r) => (r.learner ? [r.learner] : [])), at = now();
   await D.batch([
-    ...learners.flatMap((l) => eraseLearnerStatements(D, l)),
+    ...learners.flatMap((l) => [...tutorErase(D, l), ...eraseLearnerStatements(D, l)]),
     ...(await Promise.all(learners.map((l) => tombstone(D, l, at)))),
     // Codes are kept under the mailbox key.
     D.prepare('DELETE FROM login_codes WHERE email IN (?1, ?2)').bind(email, mailboxKey(email)),

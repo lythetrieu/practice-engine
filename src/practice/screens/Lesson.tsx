@@ -18,6 +18,7 @@ interface Question { id: string; stem: string; opts: string[]; ans: number; why?
 const questionStep = (q: Question): McStep => ({ id: q.id, kind: 'mc', stage: 'practice', prompt: q.stem, opts: q.opts, ans: q.ans, why: q.why, exp: q.exp });
 import { Sheet, FLAME, STAR, RowMark, Letter } from '../ui';
 import { ReportSheet, FlagButton } from '../report';
+import { MascotFace } from '../Mascot';
 import './Lesson.css';
 
 type Kind = 'lesson' | 'check' | 'review';
@@ -200,23 +201,6 @@ function Notice({ problem }: { problem: Problem }) {
       <p>{text.t}</p>
       <a className="pa-btn green ls-notice-btn" href={back.href} onClick={() => sfx('tap')}>{back.label}</a>
     </div>
-  );
-}
-
-function PipHead() {
-  return (
-    <svg width="36" height="36" viewBox="32 6 42 42" aria-hidden="true">
-      <ellipse cx="40" cy="52" rx="24" ry="20" fill="#9AA8A6" />
-      <ellipse cx="46" cy="57" rx="13" ry="12" fill="#C9D2D0" />
-      <path d="M22 48Q32 36 48 46Q40 60 22 48Z" fill="#7E8C8A" />
-      <ellipse cx="49" cy="37" rx="12" ry="10" fill="var(--sage)" />
-      <circle cx="52" cy="26" r="12" fill="#8C9A98" />
-      <circle cx="56" cy="24" r="3.4" fill="#FFFFFF" />
-      <circle cx="57" cy="24" r="1.9" fill="#1D2320" />
-      <path d="M63 26L72 29 63 32Z" fill="var(--accent)" />
-      <path d="M40 15L52 9 64 15 52 21Z" fill="#1D2320" />
-      <path d="M52 15L44 23" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -419,7 +403,7 @@ function Play({ s }: { s: Setup }) {
         {isRight ? (
           <footer className="ls-sheet ok fx-slideup">
             <div className="ls-sheet-top">
-              <span className="ls-pip fx-pop" aria-hidden="true"><PipHead /></span>
+              <span className="ls-pip fx-pop" aria-hidden="true"><MascotFace /></span>
               <p className="ls-say fx-pop">
                 <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M8 0L0 7 8 14Z" fill="#FFFFFF" /><path d="M8 1L1 7 8 13" fill="none" stroke="var(--sage-tint)" strokeWidth="2" /></svg>
                 Nice!
@@ -440,7 +424,7 @@ function Play({ s }: { s: Setup }) {
         {isWrong ? (
           <footer className="ls-sheet no fx-slideup">
             <div className="ls-sheet-top">
-              <span className="ls-pip fx-pop" aria-hidden="true"><PipHead /></span>
+              <span className="ls-pip fx-pop" aria-hidden="true"><MascotFace /></span>
               <p className="ls-say fx-pop">
                 <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><path d="M8 0L0 7 8 14Z" fill="#FFFFFF" /><path d="M8 1L1 7 8 13" fill="none" stroke="#F3CDBF" strokeWidth="2" /></svg>
                 Let’s fix this one.

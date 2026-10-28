@@ -1,6 +1,6 @@
 // Learn: the world map (mockup project/Main.dc.html). One world per screen, 7 stops on a zigzag road,
 // world paging with a slide, popovers under the stops, the chest-open moment, fog on closed worlds,
-// and Pip in a corner. Driven by the saved progress (store.ts); nothing here keeps its own score.
+// and the mascot (Pip, unless the pack names its own) in a corner. Driven by the saved progress (store.ts); nothing here keeps its own score.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { needParts } from '../appBank';
 import './Learn.css';
@@ -10,6 +10,7 @@ import { Token, type TokenState } from '../Art';
 import { NODES, NODE_PALETTES, type Part } from '../artdata';
 import { WORLDS, SUBJECTS, SUBJECT_NAME, isSubject, worldCount, chestId, checkId, CHECK_QUESTIONS, XP_PER_CORRECT, type Subject } from '../curriculum';
 import { config } from '../../pack';
+import { MascotBody, mascotName } from '../Mascot';
 import {
   SAMPLE_MODE, CHEST_XP, CHECK_PASS, lessonState, chestState, checkState, worldOpen, worldDone, nextUp, hasQuestions,
   questionsFor, questionCount, openChest, resumable, today, type StopState,
@@ -732,26 +733,10 @@ export default function Learn() {
                 ) : null}
               </div>
 
-              <button type="button" className="ln-pip" onClick={tapPip} aria-label="Your guide: next tip" aria-expanded={tipOpen}>
+              <button type="button" className="ln-pip" onClick={tapPip} aria-label={`${mascotName}, your guide: next tip`} aria-expanded={tipOpen}>
                 <span className="fx-bob ln-pip-bob">
                   <span className={'ln-pip-hop ' + (hopN === 0 ? '' : ab(hopN, 'fx-hopA', 'fx-hopB'))}>
-                    <svg width="58" height="58" viewBox="0 0 80 80" aria-hidden="true">
-                      <ellipse cx="41" cy="77" rx="17" ry="3" fill="rgba(29,35,32,.12)" />
-                      <path d="M17 52L5 59 17 63Z" fill="#7E8C8A" />
-                      <ellipse cx="40" cy="52" rx="24" ry="20" fill="#9AA8A6" />
-                      <ellipse cx="46" cy="57" rx="13" ry="12" fill="#C9D2D0" />
-                      <path d="M22 48Q32 36 48 46Q40 60 22 48Z" fill="#7E8C8A" />
-                      <ellipse cx="49" cy="37" rx="12" ry="10" fill="var(--sage)" />
-                      <circle cx="52" cy="26" r="12" fill="#8C9A98" />
-                      <g className="ln-pip-eye">
-                        <circle cx="56" cy="24" r="3.4" fill="#FFFFFF" />
-                        <circle cx="57" cy="24" r="1.9" fill="#1D2320" />
-                      </g>
-                      <path d="M63 26L72 29 63 32Z" fill="var(--accent)" />
-                      <path d="M40 15L52 9 64 15 52 21Z" fill="#1D2320" />
-                      <path d="M52 15L44 23" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" />
-                      <path d="M34 71V77M46 71V77M31 77H37M43 77H49" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" />
-                    </svg>
+                    <MascotBody size={58} blink />
                   </span>
                 </span>
               </button>
@@ -759,7 +744,7 @@ export default function Learn() {
                 {tipOpen ? (
                   <div className={'ln-tip ' + ab(tipN, 'fx-popA', 'fx-popB')}>
                     <svg className="caret" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 10L11 1L21 10Z" fill="#FFFFFF" /><path d="M1 9L11 1L21 9" fill="none" stroke="#EADFCF" strokeWidth="2" strokeLinejoin="round" /></svg>
-                    <p><span className="ln-eyebrow coral">Tip {(tipIdx % tipsFor(subj).length) + 1} of {tipsFor(subj).length}</span>{tipText}</p>
+                    <p><span className="ln-eyebrow coral">{mascotName}’s tip {(tipIdx % tipsFor(subj).length) + 1} of {tipsFor(subj).length}</span>{tipText}</p>
                   </div>
                 ) : null}
               </div>

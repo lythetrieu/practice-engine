@@ -4,6 +4,7 @@ import { bindings, db } from '../../../lib/server/env';
 import { HttpError, json, postOnly, postRoute } from '../../../lib/server/http';
 import { currentUser, endSession, freshUntil, pendingSignup, requireFreshParent, withCookies } from '../../../lib/server/auth';
 import { addChild, childOf, childrenOf, cleanGrade, cleanNickname, deleteAccount, removeChild } from '../../../lib/server/account';
+import { pipOn, mockOn } from '../../../lib/server/aitutor';
 import { cleanPassword, cleanUsername, createSignInLink, currentStudent, newPassword, newUsername, setLogin } from '../../../lib/server/student';
 
 export const prerender = false;
@@ -17,25 +18,28 @@ export const prerender = false;
  *   `fresh`: whether this session may change the account now (see POST), so the page can ask "confirm it's you" first.
  * - signed out, possibly in the middle of a sign-up: { ok, signedIn: false, pending: email | null }
  * `emailCode` says whether sign-in emails are really sent; false means the code is printed in the server console.
+ * `pip` says whether the optional AI tutor is on for this browser (docs/pip.md): true only when PIP_ENABLED=1 and an OpenRouter
+ * key are set (or `astro dev` with AI_TUTOR_MOCK=1), and the visitor can use it (signed in, or the dev mock). The app shows
+ * no tutor button unless it is true.
  * A signed-in answer sends the session cookie again with its full lifetime (60 days for a parent, 120 for
  * a child), so the cookie slides with the session and someone who keeps using the site stays signed in.
  */
 export const GET: APIRoute = async ({ request }) => {
   if (!bindings.DB) return json({ ok: false, error: 'We could not reach our database. Please try again later.' }, 503);
-  const D = bindings.DB, ways = { emailCode: !!bindings.EMAIL && !import.meta.env.DEV };
+  const D = bindings.DB, ways = { emailCode: !!bindings.EMAIL && !import.meta.env.DEV }, pip = pipOn(bindings);
   const student = await currentStudent(request);
   if (student) {
-    return json({ ok: true, signedIn: true, role: 'student', child: { id: student.child_id, learner: student.learner, nickname: student.nickname, grade: student.grade, username: student.username }, ...ways },
+    return json({ ok: true, signedIn: true, role: 'student', child: { id: student.child_id, learner: student.learner, nickname: student.nickname, grade: student.grade, username: student.username }, ...ways, pip },
       200, { 'set-cookie': student.refresh });
   }
   const user = await currentUser(request);
   if (!user) {
     const p = await pendingSignup(request);
-    return json({ ok: true, signedIn: false, pending: p ? p.email : null, ...ways });
+    return json({ ok: true, signedIn: false, pending: p ? p.email : null, ...ways, pip: pip && mockOn(bindings) });
   }
   const children = await childrenOf(D, user.id);
   const until = freshUntil(user.session_at);
-  return json({ ok: true, signedIn: true, role: 'parent', email: user.email, since: user.created_at, children, fresh: !!until, freshUntil: until, ...ways }, 200, { 'set-cookie': user.refresh });
+  return json({ ok: true, signedIn: true, role: 'parent', email: user.email, since: user.created_at, children, fresh: !!until, freshUntil: until, ...ways, pip }, 200, { 'set-cookie': user.refresh });
 };
 
 /**

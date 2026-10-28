@@ -1,5 +1,5 @@
 // Big moments (owner 2026-10-27): a short full-screen scene, about 2 seconds, before the round's results. Our own
-// drawings in the brand's colors (deep green, sage, coral, amber, cream) with Pip the pigeon; only CSS transforms and
+// drawings in the brand's colors (deep green, sage, coral, amber, cream) with the mascot (Mascot.tsx); only CSS transforms and
 // opacity, no library and no image files, so it adds a few KB and nothing to load. One moment per round, the biggest:
 // a world finished, a starting point found, a skill mastered, a new streak day. Tap to skip; with motion off (Settings
 // or the OS) there is no scene at all.
@@ -10,6 +10,7 @@ import { LESSONS, WORLDS, type Subject } from '../curriculum';
 import { CHECK_RE } from '../tutor/pick';
 import type { Finish, Report } from '../store';
 import { addDays, parseDay, today } from '../store';
+import { MascotBody } from '../Mascot';
 import './Celebrate.css';
 
 export type Moment =
@@ -128,6 +129,7 @@ function art(m: Moment) {
             <text x="66" y="92" textAnchor="middle" fontSize="48" fontWeight="800" fill="#FBF7F0" fontFamily="Georgia, serif">{m.n}</text>
           </svg>
           <div className="cb-stars">{[0, 1, 2].map((k) => <svg key={k} width="34" height="34" viewBox="0 0 24 24" style={{ animationDelay: `${700 + k * 150}ms` }}><path d={STAR} fill="var(--reward)" stroke="#8A5A0B" strokeWidth="1.2" strokeLinejoin="round" /></svg>)}</div>
+          <span className="cb-pip"><MascotBody size={86} wings /></span>
         </>
       );
     case 'start':
@@ -139,6 +141,7 @@ function art(m: Moment) {
             {[[10, 92], [110, 30], [210, 70]].map(([x, y], k) => <circle key={k} cx={x} cy={y} r={k === 1 ? 13 : 9} fill={k === 1 ? 'var(--primary)' : '#FBF7F0'} stroke="var(--primary)" strokeWidth="3" />)}
           </svg>
           <svg className="cb-pin" width="44" height="56" viewBox="0 0 44 56"><path d="M22 54S4 34 4 21a18 18 0 0 1 36 0c0 13-18 33-18 33z" fill="var(--accent)" stroke="var(--accent-ink)" strokeWidth="2.5" /><circle cx="22" cy="21" r="7" fill="#FBF7F0" /></svg>
+          <span className="cb-pip sm"><MascotBody size={64} /></span>
         </>
       );
     case 'mastered':
@@ -149,6 +152,7 @@ function art(m: Moment) {
             <circle cx="66" cy="66" r="46" fill="none" stroke="var(--reward)" strokeWidth="6" className="cb-ring" strokeDasharray="290" />
             <path d={STAR} transform="translate(36 36) scale(2.5)" fill="var(--reward)" />
           </svg>
+          <span className="cb-pip"><MascotBody size={76} wings /></span>
         </>
       );
   }

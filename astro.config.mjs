@@ -23,8 +23,8 @@ const { config } = loaded.pack;
 // Canonicals, og:url and the sitemap use the pack's site.url (http://localhost:4321 when it has none).
 const SITE = config.site.url || 'http://localhost:4321';
 
-// Kept out of the sitemap: the app, accounts and the API.
-const NOT_IN_SITEMAP = ['/app/', '/account/', '/student/', '/api/', '/404'];
+// Kept out of the sitemap: the app, accounts, the API and the admin pages (server-rendered pages are listed unless filtered).
+const NOT_IN_SITEMAP = ['/app/', '/account/', '/student/', '/api/', '/admin/', '/404'];
 
 /**
  * Workers static assets answer /about with a 307 to /about/ (html_handling). Rules in _redirects run first,

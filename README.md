@@ -10,7 +10,10 @@ whole app around it:
   exam's scale, a comparison with your benchmarks and the skills to practice next;
 - parent accounts (sign-in by email code), up to 3 children per account with their own logins, progress synced across
   devices, and a parent report;
-- a landing page with SEO tags built from the pack;
+- an optional AI tutor ("Pip", or whatever your mascot is called): students tap preset questions, never type
+  (off unless you turn it on; see [docs/pip.md](docs/pip.md));
+- an admin area for problem reports, app errors and per-question statistics;
+- a landing page with SEO tags, and privacy notice and terms templates, all built from the pack;
 - offline play after the first visit, and an installable app.
 
 It runs on Cloudflare Workers with a D1 database. Building never needs a database: the pack is read from disk.
@@ -123,7 +126,10 @@ You need a Cloudflare account and `npx wrangler login` once.
    Email Sending), then set `MAIL_FROM` in `wrangler.jsonc` to an address on that domain. Without it, sign-in answers
    "not set up yet" (a deployed site never prints codes to the logs).
 
-5. Build with your pack and deploy:
+5. Admins and the AI tutor (both optional): set `ADMIN_EMAILS` in `wrangler.jsonc`; for the tutor see
+   [docs/pip.md](docs/pip.md). Fill in `legal` in `pack.yaml` for the privacy notice and terms.
+
+6. Build with your pack and deploy:
 
    ```bash
    npm run build -- --pack my-exam
@@ -149,19 +155,40 @@ src/pack/              the pack format (schema.mjs), loader and validator (load.
 src/practice/          the practice app (React): screens/, levels/ (activities and grading), tutor/ (adaptive
                        tutor), exam/ (full test: build, save, results), store.ts (progress, XP, streaks, badges)
 src/lib/server/        accounts, sessions, children and their logins, progress sync, parent summary
-src/pages/             landing page, /app/, /account/ (parents), /student/ (children), /api/
+src/pages/             landing page, /app/, /account/ (parents), /student/ (children), /admin/, /privacy/,
+                       /terms/, /api/
 migrations/            the D1 schema
 scripts/pack.mjs       validate / dev / build with a pack
 scripts/build-sw.mjs   the offline service worker, made after each build
 ```
 
+## Roles
+
+| Role | Signs in with | Can |
+|---|---|---|
+| Parent | email + a 6-digit code | add up to 3 children, make their logins, see each child's report, delete a child or the account |
+| Student | username + password the parent made, or a sign-in code to scan | practice, take full tests, see only their own progress |
+| Admin | a parent account whose email is in `ADMIN_EMAILS` | open `/admin/`: overview counts, problem reports (resolve/reopen), app errors, question stats |
+
+To try the admin locally, put your parent email in `ADMIN_EMAILS` in `.dev.vars` and restart `npm run dev`. Everyone else
+gets a 404 from `/admin/`. [docs/data-and-admin.md](docs/data-and-admin.md) lists every table, what it keeps, for how
+long, and how to read the admin pages.
+
+## The AI tutor (optional)
+
+Off by default. To try it locally with a canned reply and no key, set `PIP_ENABLED=1` and `AI_TUTOR_MOCK=1` in
+`.dev.vars`. To turn it on for real, set the `OPENROUTER_API_KEY` secret and `PIP_ENABLED` to `"1"` in `wrangler.jsonc`.
+Name and draw your own mascot in `pack.yaml` (`mascot.name`, `mascot.image`). [docs/pip.md](docs/pip.md) covers what is
+sent to the model, the models used, caps and costs.
+
 ## Children's privacy
 
 The engine keeps a few rules on by default for apps used by children: students only tap and choose (no free-text
 answers or messages), no prices on screens a child sees, an account is made only by a parent who confirms they are a
-parent or guardian, and server data older than 12 months is deleted every day. You are still responsible for your own
-privacy notice and terms; the engine does not ship them.
+parent or guardian, and server data older than 12 months is deleted every day. `/privacy/` and `/terms/` are templates filled from
+the `legal` block in `pack.yaml` and written to match what the code collects. They are a starting point, not legal
+advice: have them reviewed before you go live.
 
 ## License
 
-Not chosen yet.
+Not chosen yet (MIT or AGPL-3.0 is the owner's decision).

@@ -42,6 +42,7 @@ import { registerServiceWorker, useOnline, noteNetFail, noteNetOk, maybePersist 
 import { loadAppBank, onAppBank } from './appBank';
 import { pullProgress, pushProgress, resetCloud, type CloudWho } from './cloud';
 import { logAnswers, setAnswerWho } from './answerlog';
+import { setPipEnabled } from './aitutor';
 import { WHO_KEY, profile as currentProfile } from '../lib/client/profiles';
 import { config, brandVars } from '../pack';
 
@@ -260,6 +261,7 @@ export default function PracticeApp() {
       if (!d || !d.ok) { await keepGoing(true); return; }
       meOpen.current = false;
       meFails.current = 0;
+      setPipEnabled(d.pip === true);
       if (d.signedIn && d.role === 'student' && d.child) { setMe({ role: 'student', name: d.child.nickname || null, grade: d.child.grade ?? null, pro: d.plan?.pro === true, proUntil: typeof d.plan?.until === 'string' ? d.plan.until : null, username: typeof d.child.username === 'string' ? d.child.username : null }); release(); return; }
       // Signed out, or a parent: the student hint is stale (session ended), so stop greeting by it and forget
       // it, as /account/ does; signed out, the parent hint is stale too (as My Progress does).

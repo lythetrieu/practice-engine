@@ -9,7 +9,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { useApp } from '../ctx';
 import { config } from '../../pack';
-import { stepKey, LEVEL_OF, passageOf, stepById } from '../levels/index';
+import { LESSONS } from '../curriculum';
+import { stepKey, LEVEL_OF, passageOf, stepById, stopItems } from '../levels/index';
 import type { BankPassage } from '../levels/fromBank';
 import { saveInProgress, today, passNeed, type Answer, type InProgress } from '../store';
 import { NumberLine, PlotGrid, SpotGrid, TransformGrid, SolutionSet } from './LevelGraph';
@@ -20,6 +21,9 @@ import { blank, ready, grade, num, tableInputs, type Ans } from '../levels/grade
 import { Sheet, STAR, FLAME, RowMark, Letter, focusSoon } from '../ui';
 import { ReportSheet, FlagButton, type QuestionContext } from '../report';
 import { setErrorStep } from '../errors';
+import { TutorAsk, PipHint } from './TutorAsk';
+import { MascotFace, mascotName } from '../Mascot';
+import { plainText, pipEnabled, type TutorStep, type TutorCtx, type TutorAction } from '../aitutor';
 import './Lesson.css';
 import './Level.css';
 
@@ -112,6 +116,8 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
   const [done, setDone] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(true);   // the feedback sheet can be folded away to see the answer
   const [hintsShown, setHintsShown] = useState(0);   // the hint ladder: how many hints are open on this step
+  const [askN, setAskN] = useState(0);               // taps on the answer sheet's ask button (opens the tutor's menu)
+  const [pipHint, setPipHint] = useState(false);     // the tutor's hint asked for before Check (one per question)
   // a lesson's general lines (its learn card, the kind's strategy) are each shown once per round, not on every question
   const genericSeen = useRef(new Set<string>());
   const stepHints = useRef<{ key: string; list: string[]; generic: Set<string> } | null>(null);
@@ -242,6 +248,8 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
     setSheetOpen(true);
     setBurst(0);
     setHintsShown(0);
+    setAskN(0);
+    setPipHint(false);
     stepStart.current = Date.now();
   };
 
@@ -275,6 +283,43 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
     if (S.kind === 'mc' && ans.kind === 'mc' && ladder[n - 1]?.startsWith('It’s not choice')) {
       const k = elimChoice(S);
       if (k !== null && !ans.struck.includes(k)) setAns({ ...ans, v: ans.v === k ? null : ans.v, struck: [...ans.struck, k] });
+    }
+  };
+
+  // The optional AI tutor (TutorAsk.tsx, docs/pip.md): after Check on any scored step outside the checks, and for a hint before
+  // Check where the hint ladder is offered. Only steps with one short answer it can talk about. With the tutor off for the
+  // site (aitutor.ts pipEnabled) there is no AI button anywhere: the pack's reviewed hints and explanations only.
+  const tutorOn = graded && !TEST_MODES.has(run.mode) && S.kind !== 'reflect' && S.kind !== 'rate' && S.kind !== 'learn' && S.kind !== 'sprint';
+  const tStep = tutorOn && pipEnabled() ? tutorStep(S, ans) : null;
+  const pipBefore = !!tStep && ladder.length > 0;
+  const lessonStop = stop in LESSONS ? stop : undefined;
+  // What the tutor knows about the student: the lesson, the weakest lessons, slips, this question's history (ids and numbers).
+  const tCtx: TutorCtx | undefined = tStep ? (() => {
+    const weak = Object.entries(p.tutor.skills).filter(([id, r]) => id in LESSONS && r.n > 0 && ['gap', 'learning'].includes(mastery(r))).sort((a, b) => a[1].k - b[1].k).slice(0, 5).map(([id]) => id);
+    const seen = p.tutor.seen[rawId(key)];
+    return { ...(lessonStop ? { stop: lessonStop } : {}), ...(weak.length ? { weak } : {}), ...(Object.keys(p.tutor.slips).length ? { slips: p.tutor.slips as Record<string, number> } : {}),
+      ...(seen ? { tries: Math.min(9, seen[0]), missedBefore: seen[0] > seen[1] } : {}), ...(hintsShown ? { hints: hintsShown } : {}), ...(me.grade ? { grade: me.grade } : {}) };
+  })() : undefined;
+  // "Try one like it": a question of the same lesson that is not in this round yet, the closest in difficulty. The app picks
+  // it from its own copy of the pack; the tutor only says it would help.
+  const similarKey = tStep && lessonStop && ['lesson', 'practice', 'review', 'fix'].includes(run.mode) ? (() => {
+    const pool = stopItems(lessonStop), d0 = pool.find((x) => x.key === key)?.d ?? 3;
+    return pool.filter((x) => x.key !== key && !items.some((y) => y.key === x.key)).sort((a, b) => Math.abs(a.d - d0) - Math.abs(b.d - d0))[0]?.key ?? null;
+  })() : null;
+  // What the tutor may do here: point at a choice, open the next hint, add a question like this one next, put the lesson on
+  // the plan. Tests and placement never get here (tutorOn).
+  const pipAct = (a: TutorAction) => {
+    if (a.act === 'highlight') {
+      const k = LETTERS.indexOf(a.choice);
+      const el = document.querySelectorAll<HTMLElement>('.lv-main .ls-choice')[k];
+      if (el) { el.classList.add('is-pip'); window.setTimeout(() => el.classList.remove('is-pip'), 3000); el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    } else if (a.act === 'hint') {
+      if (ladder.length && hintsShown < ladder.length) openHint();
+    } else if (a.act === 'review') {
+      if (lessonStop) update((q) => ({ ...q, tutor: addToPlan(q.tutor, [{ stop: lessonStop, why: 'revisit' }], today()) }));
+    } else if (a.act === 'similar') {
+      const st = similarKey ? stepById(similarKey) : null;
+      if (st && similarKey) setItems((list) => list.some((x) => x.key === similarKey) ? list : [...list.slice(0, i + 1), { key: similarKey, step: st, tag: 'One like it' }, ...list.slice(i + 1)]);
     }
   };
 
@@ -324,8 +369,9 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
         <Activity s={S} a={ans} set={setAns} checked={checked} elim={elim} />
         {/* always in the page, so the hint is read out when it fills in */}
         <div id="lv-hint" aria-live="polite">{hintsShown && hint && !checked ? (
-          // the pack's reviewed hints, one at a time
-          <div className="lv-pip-hints"><div className="ta-reply">
+          // the pack's reviewed hints, said by the mascot one at a time
+          <div className="ta lv-pip-hints"><div className="ta-reply">
+            {pipEnabled() ? <span className="ta-face"><MascotFace size={34} /></span> : null}
             <div className="ta-bubble lv-hints">
               {hintsShown > 1 ? (
                 <details className="lv-hints-old"><summary>Earlier hint{hintsShown > 2 ? 's' : ''} ({hintsShown - 1})</summary>
@@ -336,7 +382,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
             </div>
           </div></div>
         ) : null}
-</div>
+        {pipHint && tStep && !checked ? <PipHint key={key} item={S.id} step={{ ...tStep, chosen: undefined, note: undefined }} ctx={tCtx} onAction={pipAct} similarOk={!!similarKey} /> : null}</div>
         {TEST_MODES.has(run.mode) && i === items.findIndex((x) => x.step.kind !== 'rate') && !checked ? <p className="lv-testnote">Like the real test: no hints here. Do your best on each one.</p> : null}
       </div>
 
@@ -357,7 +403,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
         </footer>
       ) : !checked ? (
         <footer className="ls-foot lv-foot">
-          {(S.kind === 'mc' && graded) || hint ? (
+          {(S.kind === 'mc' && graded) || hint || pipBefore ? (
             <div className="ls-tools">
               {S.kind === 'mc' && graded ? (
                 <button type="button" className={'ls-tool' + (elim ? ' on' : '')} aria-pressed={elim} onClick={() => { sfx('tap'); setElim((v) => !v); }}>
@@ -366,12 +412,22 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
                 </button>
               ) : null}
               {hint ? (() => {
-                // One button: the reviewed hints one by one (the last one may cross out a wrong choice).
-                const done = hintsShown >= hint.length;
-                return (
-                  <button type="button" className={'ls-tool' + (hintsShown ? ' on' : '')} aria-controls="lv-hint" disabled={done}
-                    onClick={openHint} aria-label={done ? 'No more hints' : `Hint ${hintsShown + 1} of ${hint.length}`}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>
+                // One button: the reviewed hints one by one (the last one may cross out a wrong choice). With the tutor on it is
+                // the mascot's button ("Ask Pip"), and once the reviewed hints are used up, one more tap asks the AI tutor once.
+                const more = hintsShown >= hint.length;
+                const done = more && (!pipBefore || pipHint);
+                const hintIcon = <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" /></svg>;
+                return pipEnabled() ? (
+                  <button type="button" className={'ls-tool lv-pip-tool' + (hintsShown ? ' on' : '')} aria-controls="lv-hint" disabled={done}
+                    onClick={() => { if (!more) openHint(); else { sfx('tap'); setPipHint(true); } }}
+                    aria-label={done ? 'No more hints' : more ? `Ask ${mascotName} for more help` : `Ask ${mascotName}: hint ${hintsShown + 1} of ${hint.length}`}>
+                    <span className="lv-pip-face" aria-hidden="true"><MascotFace size={22} /></span>
+                    {more && pipBefore ? `Ask ${mascotName} for more` : hint.length > 1 ? `Ask ${mascotName} ${Math.min(hintsShown + 1, hint.length)}/${hint.length}` : `Ask ${mascotName}`}
+                  </button>
+                ) : (
+                  <button type="button" className={'ls-tool' + (hintsShown ? ' on' : '')} aria-controls="lv-hint" disabled={more}
+                    onClick={openHint} aria-label={more ? 'No more hints' : `Hint ${hintsShown + 1} of ${hint.length}`}>
+                    {hintIcon}
                     {hint.length > 1 ? `Hint ${Math.min(hintsShown + 1, hint.length)}/${hint.length}` : 'Hint'}
                   </button>
                 );
@@ -395,6 +451,11 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
               </span>
               <p className={right ? 'ls-verdict' : 'ls-nq'}>{!graded ? verdictFor(S, ans) : right ? 'Correct!' : 'Not quite.'}</p>
               {graded && right && saving && run.mode !== 'placement' && !(run.mode === 'lesson' && isReplay) ? <span className="lv-xp fx-popA">+{XP_STEP} XP</span> : null}
+              {tStep ? (
+                <button type="button" className="lv-pip-btn press" aria-label={`Ask ${mascotName}, your tutor`} onClick={() => { sfx('tap'); setSheetOpen(true); setAskN((n) => n + 1); }}>
+                  <span className="lv-pip-face" aria-hidden="true"><MascotFace size={24} /></span><span className="lv-pip-t">Ask {mascotName}</span>
+                </button>
+              ) : null}
               <button type="button" className={'lv-why' + (sheetOpen ? ' on' : '')} aria-expanded={sheetOpen} aria-controls="lv-sheet-body"
                 onClick={() => { sfx('tap'); if (!sheetOpen && right && graded) whys.current += 1; setSheetOpen((v) => !v); }}>
                 {sheetOpen ? 'Hide' : right ? 'Why?' : 'Explain'}
@@ -405,6 +466,9 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
               {wrongNote(S, ans, right) ? <p className="lv-wrong"><b>Why not that one:</b> {wrongNote(S, ans, right)}</p> : null}
               <Explain key={key} text={explainFor(S, ans, right)} />
               {graded && !right && run.mode !== 'demo' && run.mode !== 'placement' ? <p className="ls-saved lv-saved">{run.mode === 'review' ? 'Still in Review' : 'Saved to Review'}</p> : null}
+              {tStep ? (
+                <TutorAsk key={key} item={S.id} step={tStep} right={right} explanation={explainFor(S, ans, right)} askN={askN} ctx={tCtx} onAction={pipAct} similarOk={!!similarKey} />
+              ) : null}
               <FlagButton className="ls-flag" onClick={() => { sfx('tap'); setReport(true); }} />
             </div>
             <button type="button" ref={nextRef} className="ls-cta green press" onClick={next}>{isLast ? endLabel : right || !graded ? 'Continue' : 'Got it'}</button>
@@ -632,6 +696,23 @@ const VISUAL = new Set<Step['kind']>(['estimate', 'fill', 'table', 'classify', '
 const visualStep = (s: Step) => !s.pid && (VISUAL.has(s.kind) || !!s.fig || !!s.tbl);
 /** Short choices sit two by two, like a keypad; long ones, passages and "Paragraph A" answers stay one per row. */
 export const gridChoices = (opts: string[], long?: boolean) => !long && (opts.length === 4 || opts.length === 2) && opts.every((o) => o.length <= 22);
+
+/** A typed answer is sent to the tutor only when it is a number (digits and math signs, 24 characters at most): a box a child
+    could type a name into never reaches the model. */
+const numericOnly = (v: string) => { const t = v.trim(); return t.length <= 24 && /^[\d\s.,/%$()\-−+]+$/.test(t) ? t : undefined; };
+
+/** What the AI tutor gets to see of a step (TutorAsk.tsx), or null when it has no one short answer to talk about. */
+function tutorStep(s: Step, a: Ans): TutorStep | null {
+  const answer = answerText(s);
+  if (!answer) return null;
+  const opts = s.kind === 'mc' || s.kind === 'multi' ? s.opts.map((o) => plainText(o)) : undefined;
+  const chosen = s.kind === 'mc' && a.kind === 'mc' && a.v !== null ? `${LETTERS[a.v]}. ${plainText(s.opts[a.v])}`
+    : s.kind === 'typed' && a.kind === 'typed' ? numericOnly(a.v)
+    : s.kind === 'numline' && a.kind === 'numline' && a.value !== null ? String(a.value) : undefined;
+  const pas = s.kind === 'mc' && s.passage ? s.passage.sentences.map((t, k) => `(${k + 1}) ${t}`).join(' ') : undefined;
+  const note = s.kind === 'mc' && a.kind === 'mc' && a.v !== null ? s.wrongWhy?.[a.v] || undefined : undefined;
+  return { stem: plainText(s.prompt), answer: plainText(answer), ...(opts ? { opts } : {}), ...(chosen ? { chosen } : {}), exp: plainText(s.exp || ''), ...(note ? { note } : {}), ...(pas ? { passage: plainText(pas) } : {}) };
+}
 
 function answerText(s: Step): string | null {
   switch (s.kind) {

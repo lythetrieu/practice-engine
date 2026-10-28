@@ -1,7 +1,8 @@
 /* How long the server keeps things, enforced by the daily cron in src/worker.ts:
    - anonymous browser IDs (a guest who sent a problem report or an error) not seen for 12 months, with
      everything under them (ON DELETE CASCADE);
-   - problem reports, answer-log rows and test sessions older than 12 months;
+   - problem reports, answer-log rows, test sessions and the optional AI tutor's rows (ai_tutor_log, tutor_feedback) older
+     than 12 months;
    - the practice app's error reports (app_errors) after 30 days, for everyone.
    Children on parent accounts keep their progress while the account is used: an account nobody has used for
    24 months (no parent sign-in, and no child signed in or practicing) is deleted with them. Expired sessions,
@@ -32,9 +33,14 @@ const ANON = '(learner_id IS NULL OR learner_id NOT IN (SELECT learner_id FROM c
 const STEPS: [string, string][] = [
   ['learners', 'DELETE FROM learners WHERE id IN (SELECT id FROM learners WHERE last_seen_at < ?1 AND id NOT IN (SELECT learner_id FROM children) LIMIT ?2)'],
   ['reports', `DELETE FROM reports WHERE id IN (SELECT id FROM reports WHERE created_at < ?1 AND ${ANON} LIMIT ?2)`],
+  // Reports from a child's profile too, open or resolved (the admin area, migrations/0003_admin.sql): nothing in them is for the family's report.
+  ['reports_children', 'DELETE FROM reports WHERE id IN (SELECT id FROM reports WHERE created_at < ?1 LIMIT ?2)'],
   // The answer log and test sessions of children too: they are for calibrating questions, not for the family's report.
   ['item_answers', 'DELETE FROM item_answers WHERE id IN (SELECT id FROM item_answers WHERE at < ?1 LIMIT ?2)'],
   ['test_sessions', 'DELETE FROM test_sessions WHERE id IN (SELECT id FROM test_sessions WHERE finished < ?1 LIMIT ?2)'],
+  // The optional AI tutor (docs/pip.md): its log, with the replies, and the "does that make sense" answers. Empty tables unless it is on.
+  ['ai_tutor_log', 'DELETE FROM ai_tutor_log WHERE id IN (SELECT id FROM ai_tutor_log WHERE at < ?1 LIMIT ?2)'],
+  ['tutor_feedback', 'DELETE FROM tutor_feedback WHERE id IN (SELECT id FROM tutor_feedback WHERE at < ?1 LIMIT ?2)'],
 ];
 
 export interface PurgeResult { at: string; keepSince: string; deleted: Record<string, number>; done: boolean }

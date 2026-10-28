@@ -303,6 +303,36 @@ testDates:
 
 A date with no `grades` shows for everyone. Students whose grade is not known see every date. The landing page lists only dates that are today or later. Leave `testDates` out for an exam with no fixed dates.
 
+### mascot
+
+The guide on the map, in the celebrations, and the face of the AI tutor when the site turns it on. Optional.
+
+| Field | Required | Default | What it does |
+|---|---|---|---|
+| `name` | no | `Pip` | The name shown on buttons ("Ask Pip"), tips and labels. |
+| `image` | no | the engine's bird | An `.svg` file in the pack. One drawing, no scripts or event handlers. It is shown from about 24 to 90 pixels, so keep it simple and readable small. |
+
+```yaml
+mascot:
+  name: Zed
+  image: brand/mascot.svg
+```
+
+### legal
+
+Who runs the site. The privacy notice (`/privacy/`) and the terms (`/terms/`) are filled from it. Optional, but without it
+both pages show placeholders and a "This is a template" banner, and the validator warns.
+
+| Field | Required | What it does |
+|---|---|---|
+| `operator` | yes | The person or company that runs the site. |
+| `contactEmail` | yes | Where parents write to see or delete their family's data. |
+| `address` | no | A postal address, if the law where you are asks for one. |
+| `governingLaw` | no | For example "the State of New York, USA". |
+| `effectiveDate` | yes | A date like `"2026-10-28"` (quoted). |
+
+The two pages are a starting point that matches what the engine collects, not legal advice. Have them reviewed.
+
 ### tips
 
 Short advice the map guide gives when a student taps the mascot. One list per section. Each tip is one line of plain advice. The keys must be section ids. Sections without tips get a few general tips that fit any exam.
