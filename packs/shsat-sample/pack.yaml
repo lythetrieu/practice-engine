@@ -23,6 +23,17 @@ brand:
     background: "#FBF8F3"
     frame: "#E6EFE1"        # around the app on wide screens
 
+# The guide on the map and in celebrations (and the AI tutor's face, when it is on). Leave out for the engine's bird.
+mascot:
+  name: Pip
+
+# Who runs the site, for /privacy/ and /terms/. Replace these placeholders before you go live.
+legal:
+  operator: Example Learning LLC
+  contactEmail: privacy@example.com
+  governingLaw: the State of New York, USA
+  effectiveDate: "2026-10-28"
+
 sections:
   - { id: ela, name: English Language Arts, short: ELA, description: "Revising and editing, and reading comprehension" }
   - { id: math, name: Mathematics, short: Math, description: Word problems and computation }

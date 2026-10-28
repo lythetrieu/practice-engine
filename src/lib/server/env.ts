@@ -40,6 +40,18 @@ export interface Bindings {
   /** Student passwords and sign-in codes (src/lib/server/password.ts): the HMAC key (a secret) and PBKDF2 iterations. */
   PASSWORD_PEPPER?: string;
   PASSWORD_ITERATIONS?: string;
+  /** Admins (src/lib/server/admin.ts): parent-account emails, comma-separated, that may open /admin/. Empty = no admin. */
+  ADMIN_EMAILS?: string;
+  /** The optional AI tutor (src/lib/server/aitutor.ts). Off unless PIP_ENABLED is '1' and OPENROUTER_API_KEY is set (a
+      secret; .dev.vars locally). OPENROUTER_MODEL and OPENROUTER_FALLBACKS (comma-separated, tried in order) pick the
+      models; PIP_DAILY_CAP caps the whole site's tutor requests a day (default 3000, on top of 30 per learner).
+      AI_TUTOR_MOCK=1 answers with a canned reply and no key (local testing only). */
+  PIP_ENABLED?: string;
+  OPENROUTER_API_KEY?: string;
+  OPENROUTER_MODEL?: string;
+  OPENROUTER_FALLBACKS?: string;
+  PIP_DAILY_CAP?: string;
+  AI_TUTOR_MOCK?: string;
   /** Answer-log rows the whole site may save a day (default 15000; src/pages/api/me/answers.ts). */
   ANSWERS_DAILY_CAP?: string;
 }

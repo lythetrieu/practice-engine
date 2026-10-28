@@ -8,6 +8,8 @@ export interface PackConfig {
   id: string; name: string; exam: string; examFull?: string; tagline: string;
   audience?: { label: string; options: { value: number; label: string }[] };
   brand: { logo: string; colors: { primary: string; primaryDark?: string; accent: string; reward?: string; background?: string; frame?: string } };
+  mascot: { name: string; image?: string };
+  legal?: { operator: string; contactEmail: string; address?: string; governingLaw?: string; effectiveDate: string };
   sections: PackSection[];
   formats: string[];
   practice: { dailyGoal: number; lessonQuestions: number; reviewRound: number; checkPass: number };
@@ -32,6 +34,8 @@ export interface Pack {
   config: PackConfig;
   /** The logo, an SVG document checked by the validator. */
   logo: string;
+  /** The mascot, an SVG document ('' = the engine's own bird). */
+  mascot: string;
   skills: Record<string, { id: string; name: string; section: string; requires: string[] }>;
   worlds: PackWorld[];
   /** Scored questions per section. */

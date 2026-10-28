@@ -51,6 +51,20 @@ export const configSchema = z.object({
       background: color.optional(), frame: color.optional(),
     }).strict(),
   }).strict(),
+  // The guide on the map, the celebrations and (when it is switched on) the AI tutor. Optional: the engine's own
+  // bird, called Pip, when left out.
+  mascot: z.object({
+    name: text.default('Pip'),
+    image: z.string().optional(),               // an .svg file inside the pack; shown at 24–90 px, so keep it simple
+  }).strict().default({}),
+  // Who runs the site, for the privacy notice and the terms (/privacy/, /terms/). Fill it in before you go live.
+  legal: z.object({
+    operator: text,                             // the person or company that runs the site
+    contactEmail: z.string().email(),
+    address: z.string().optional(),             // a postal address, if the law where you are asks for one
+    governingLaw: z.string().optional(),        // e.g. "the State of New York, USA"
+    effectiveDate: day,
+  }).strict().optional(),
   sections: z.array(section).min(1),
   formats: z.array(z.enum(FORMATS)).min(1),
   practice: z.object({

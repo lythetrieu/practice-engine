@@ -24,6 +24,17 @@ brand:
     background: "#F7F8FC"
     frame: "#E3E7F4"
 
+# The guide on the map and in celebrations (and the AI tutor's face, when it is on). Leave out for the engine's bird.
+mascot:
+  name: Pip
+
+# Who runs the site, for /privacy/ and /terms/. Replace these placeholders before you go live.
+legal:
+  operator: Example Learning LLC
+  contactEmail: privacy@example.com
+  governingLaw: the State of New York, USA
+  effectiveDate: "2026-10-28"
+
 sections:
   - { id: verbal, name: Verbal Reasoning, short: Verbal, description: Synonyms and sentence completion }
   - { id: quant, name: Quantitative Reasoning, short: Quant, description: Number sense and comparing quantities }

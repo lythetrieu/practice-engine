@@ -144,6 +144,13 @@ export function loadPack(dir) {
   if (!brandLogo) { /* recorded */ } else if (!existsSync(brandLogo)) err('pack.yaml', 'brand.logo', `file not found: ${config.brand.logo}`);
   else { logo = readFileSync(brandLogo, 'utf8'); svgProblems(logo).forEach((m) => err(config.brand.logo, '', m)); }
 
+  let mascot = '';
+  if (config.mascot.image) {
+    const mp = inside('pack.yaml', 'mascot.image', config.mascot.image);
+    if (mp && !existsSync(mp)) err('pack.yaml', 'mascot.image', `file not found: ${config.mascot.image}`);
+    else if (mp) { mascot = readFileSync(mp, 'utf8'); svgProblems(mascot).forEach((m) => err(config.mascot.image, '', m)); }
+  }
+  if (!config.legal) warn('pack.yaml', 'legal', 'no legal block: the privacy notice and terms show placeholders until you add operator, contactEmail and effectiveDate');
   for (const t of config.fullTest.sections) {
     if (!sectionIds.has(t.section)) err('pack.yaml', `fullTest.sections.${t.section}`, `section "${t.section}" is not in sections`);
     if (config.fullTest.timing === 'per-section' && !t.minutes) err('pack.yaml', `fullTest.sections.${t.section}.minutes`, 'per-section timing needs minutes on every section');
@@ -254,6 +261,7 @@ export function loadPack(dir) {
   const pack = {
     config: { ...config, formats: config.formats.filter((f) => FORMATS.includes(f)) },
     logo,
+    mascot,
     skills,
     worlds,
     counts: count,

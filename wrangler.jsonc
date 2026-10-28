@@ -38,7 +38,12 @@
     "TURNSTILE_SITE_KEY": "",
     "TURNSTILE_HOSTNAMES": "",
     "ALERT_EMAIL": "",
-    "PASSWORD_ITERATIONS": "5000"
+    "PASSWORD_ITERATIONS": "5000",
+    // Parent-account emails (comma-separated) that may open /admin/: problem reports, app errors, question stats.
+    "ADMIN_EMAILS": "",
+    // The optional AI tutor (docs/pip.md): "1" turns it on; it also needs the OPENROUTER_API_KEY secret.
+    "PIP_ENABLED": "",
+    "PIP_DAILY_CAP": "3000"
   },
   // Daily: delete server rows older than 12 months (src/lib/server/retention.ts).
   "triggers": { "crons": ["17 8 * * *"] },

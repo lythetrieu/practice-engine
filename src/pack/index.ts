@@ -27,3 +27,6 @@ export function brandVars(): Record<string, string> {
   };
 }
 export const brandStyle = () => Object.entries(brandVars()).map(([k, v]) => `${k}:${v}`).join(';');
+
+/** The mascot's name ("Pip" unless the pack names its own). */
+export const mascotName = config.mascot?.name || 'Pip';
