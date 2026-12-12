@@ -13,8 +13,12 @@ export interface PackConfig {
   sections: PackSection[];
   formats: string[];
   practice: { dailyGoal: number; lessonQuestions: number; reviewRound: number; checkPass: number };
+  /** Choice letter sets, taking turns by the question's place (src/practice/letters.ts). */
+  choiceLetters: string[];
   fullTest: {
     title: string; intro: string; timing: 'total' | 'per-section'; minutes?: number; sectionOrder: 'choose' | 'fixed';
+    /** Fixed form ids (their questions are in the bank's `forms`); `mix`: also offer a test drawn from the pack. */
+    forms?: string[]; mix: boolean;
     sections: { section: string; questions: number; minutes?: number; allowBack: boolean; skills?: Record<string, number> }[];
     timeOptions: { id: string; label: string; note?: string; factor: number | null }[];
     rules: string[];
@@ -44,6 +48,8 @@ export interface Pack {
 
 /** A question of the pack, compiled to the step the engine plays. */
 export interface BankItem { id: string; section: string; skill: string; d: number; pid?: string; step: Step }
-export interface BankPassage { id: string; title?: string; genre?: string; kind?: string; intro?: string; paras?: string[]; src?: string; tbl?: { caption?: string; cols: string[]; rows: string[][] }; tblAfter?: number }
+export interface BankPassage { id: string; title?: string; genre?: string; kind?: string; intro?: string; paras?: string[]; src?: string; nonum?: boolean; tbl?: { caption?: string; cols: string[]; rows: string[][] }; tblAfter?: number }
 export interface Teach { warmup?: Step; learn: LearnStep; guided: Step[]; mistake?: Step }
-export interface Bank { version: string; items: BankItem[]; passages: Record<string, BankPassage>; teach: Record<string, Teach> }
+/** A fixed form of the full test: test section → question ids in order. */
+export type BankForm = Record<string, string[]>;
+export interface Bank { version: string; items: BankItem[]; passages: Record<string, BankPassage>; teach: Record<string, Teach>; forms?: Record<string, BankForm> }

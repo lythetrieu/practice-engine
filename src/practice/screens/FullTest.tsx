@@ -10,7 +10,7 @@ import { loadAppBank } from '../appBank';
 import { rawBank } from '../levels/index';
 import { buildExam, examSize } from '../exam/build';
 import { readSave, writeSave, clearSave, clock } from '../exam/save';
-import { headlineOfTest, seenIn } from '../exam/results';
+import { formLabel, headlineOfTest, seenIn } from '../exam/results';
 import { dayLabelShort } from '../ui';
 
 const T = config.fullTest;
@@ -56,14 +56,26 @@ export default function FullTest() {
   const parentLooking = me.role === 'parent' && !me.as;
   const [first, setFirst] = useState(T.sections[0].section);
   const [mode, setMode] = useState(T.timeOptions[0].id);
+  // Fixed forms (pack fullTest.forms): the first one not taken yet is picked; 'mix' draws a new test from the pack.
+  const formIds = T.forms ?? [];
+  const [form, setForm] = useState<string>(() => formIds.find((f) => !p.tests.some((t) => t.form === f)) ?? (T.mix || !formIds.length ? 'mix' : formIds[0]));
   const [saved, setSaved] = useState(readSave);
   const [confirmOver, setConfirmOver] = useState(false);
   const [bankIn, setBankIn] = useState(() => rawBank().items.length > 0);
   useEffect(() => { if (!bankIn) void loadAppBank().then(() => setBankIn(rawBank().items.length > 0)); }, [bankIn]);
 
-  const size = examSize(mode);
+  const formQs = form !== 'mix' ? rawBank().forms?.[form] : undefined;
+  const size = examSize(mode, formQs);
   const minutesText = (m: number | null) => (m === null ? 'No clock' : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim() : `${m} min`);
   const timeOptions = T.timeOptions.map((o) => ({ id: o.id, title: o.label, sub: [minutesText(examSize(o.id).minutes), o.note].filter(Boolean).join(' · ') }));
+  const formOptions = [
+    ...formIds.map((f) => {
+      const n = Object.values(rawBank().forms?.[f] ?? {}).reduce((a, x) => a + x.length, 0);
+      const taken = p.tests.filter((t) => t.form === f).length;
+      return { id: f, title: formLabel(f) ?? f, sub: [n ? `${n} questions` : '', taken ? `taken ${taken === 1 ? 'once' : `${taken} times`}` : 'new'].filter(Boolean).join(' · ') };
+    }),
+    ...(T.mix ? [{ id: 'mix', title: 'New mix', sub: 'Drawn from the questions you have seen least' }] : []),
+  ];
   const sectionOptions = T.sections.map((s) => ({ id: s.section, title: sectionName(s.section), sub: config.sections.find((x) => x.id === s.section)?.description }));
 
   const begin = () => {
@@ -71,7 +83,8 @@ export default function FullTest() {
     if (saved && !window.confirm('Start a new test? Your saved test will be deleted.')) return;
     sfx('go');
     const seed = (Date.now() % 2147483647) | 0;
-    const plan = buildExam(rawBank().items, { seed, mode, first, seen: seenIn(p.tests), id: `T${p.tests.length + 1}-${seed.toString(36)}` });
+    const fixed = form !== 'mix' ? rawBank().forms?.[form] : undefined;
+    const plan = buildExam(rawBank().items, { seed, mode, first, seen: seenIn(p.tests), id: `T${p.tests.length + 1}-${seed.toString(36)}`, ...(fixed ? { form: { id: form, sections: fixed } } : {}) });
     const s = { v: 1 as const, plan, sec: 0, q: 0, phase: 'intro' as const, answers: {}, flags: [], left: plan.timing === 'total' ? plan.totalSeconds : plan.sections[0].seconds, spent: plan.sections.map(() => 0), at: Date.now() };
     writeSave(s);
     setSaved(s);
@@ -97,7 +110,7 @@ export default function FullTest() {
           </div>
           <ul className="ft-sections" aria-label="Sections">
             {T.sections.map((s) => (
-              <li key={s.section}><b>{sectionName(s.section)}</b><span>{s.questions} questions{T.timing === 'per-section' && s.minutes ? ` · ${s.minutes} min` : ''}</span></li>
+              <li key={s.section}><b>{sectionName(s.section)}</b><span>{formQs?.[s.section]?.length ?? s.questions} questions{T.timing === 'per-section' && s.minutes ? ` · ${s.minutes} min` : ''}</span></li>
             ))}
           </ul>
           {T.rules.length ? (
@@ -135,6 +148,7 @@ export default function FullTest() {
           {T.sectionOrder === 'choose' && T.sections.length > 1
             ? <Choice legend="Which section first?" id="ft-first" options={sectionOptions} value={first} onPick={(v) => { sfx('tap'); setFirst(v); }} />
             : null}
+          {formOptions.length > 1 ? <Choice legend="Which test?" id="ft-form" options={formOptions} value={form} onPick={(v) => { sfx('tap'); setForm(v); }} /> : null}
           {T.timeOptions.length > 1 ? <Choice legend="Time" id="ft-time" options={timeOptions} value={mode} onPick={(v) => { sfx('tap'); setMode(v); }} /> : null}
 
           {past.length ? (
@@ -147,7 +161,7 @@ export default function FullTest() {
                   return (
                     <li key={t.id}>
                       <a href={'#exam/result/' + encodeURIComponent(t.id)} className="ft-past-row press" onClick={() => sfx('tap')}>
-                        <span><b>Test {past.length - k}</b><small>{dayLabelShort(t.at)}</small></span>
+                        <span><b>Test {past.length - k}</b><small>{[formLabel(t.form), dayLabelShort(t.at)].filter(Boolean).join(' · ')}</small></span>
                         <span className="ft-past-num">{h ? <b>{h.score}</b> : null}<small>{right}/{total} right</small></span>
                       </a>
                     </li>
@@ -158,7 +172,7 @@ export default function FullTest() {
           ) : null}
           <p className="ft-note">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
-            <span>Every test is new, made from the questions you have seen least. {config.scoring.disclaimer} Your test is saved on this device as you go, and the clock stops when you leave.</span>
+            <span>{formIds.length ? 'Each form is a fixed test; a new mix is made from the questions you have seen least.' : 'Every test is new, made from the questions you have seen least.'} {config.scoring.disclaimer} Your test is saved on this device as you go, and the clock stops when you leave.</span>
           </p>
         </div>
       </div>

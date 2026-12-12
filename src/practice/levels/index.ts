@@ -4,13 +4,15 @@ import { LESSONS } from '../curriculum';
 import type { Level, Step } from './types';
 import { buildLevel, stopPool, type BankItem, type BankPassage, type Teach } from './fromBank';
 import { appBank, onAppBank } from '../appBank';
+import type { BankForm } from '../../pack/types';
 
 let POOL: BankItem[] = [];
 let PASSAGES: Record<string, BankPassage> = {};
 let TEACH: Record<string, Teach> = {};
+let FORMS: Record<string, BankForm> = {};
 const BANK_LEVELS: Record<string, Level> = {};
 /** The raw bank (every question and passage), for generated full tests (tutor/testgen.ts). */
-export const rawBank = (): { items: BankItem[]; passages: Record<string, BankPassage> } => ({ items: POOL, passages: PASSAGES });
+export const rawBank = (): { items: BankItem[]; passages: Record<string, BankPassage>; forms: Record<string, BankForm> } => ({ items: POOL, passages: PASSAGES, forms: FORMS });
 /** A passage by id (reading steps show it beside the question). */
 export const passageOf = (pid: string | undefined) => (pid ? PASSAGES[pid] : undefined);
 /** True when a map stop plays a level built from the pack. */
@@ -27,6 +29,7 @@ function rebuild() {
   POOL = b?.items || [];
   PASSAGES = b?.passages || {};
   TEACH = b?.teach || {};
+  FORMS = b?.forms || {};
   for (const k of Object.keys(BANK_LEVELS)) delete BANK_LEVELS[k];
   for (const l of Object.values(LESSONS)) { const lv = buildLevel(l, POOL, TEACH[l.id], undefined, PASSAGES); if (lv) BANK_LEVELS[l.id] = lv; }
   for (const k of Object.keys(LEVEL_OF)) delete LEVEL_OF[k];

@@ -40,7 +40,11 @@ export interface FillStep extends Base { kind: 'fill'; parts: (string | number)[
 /** Type into some cells of a table. A cell is text, or an input with its answer. */
 export interface TableStep extends Base { kind: 'table'; head: string[]; rows: (string | { answer: number; prefix?: string })[][] }
 /** One answer out of four. `passage`: numbered sentences shown above (revising questions). */
-export interface McStep extends Base { kind: 'mc'; opts: string[]; ans: number; why?: string[]; passage?: { title?: string; sentences: string[] }; long?: boolean }
+export interface McStep extends Base {
+  kind: 'mc'; opts: string[]; ans: number; why?: string[]; passage?: { title?: string; sentences: string[] }; long?: boolean;
+  /** One SVG per choice (pack choiceFigures), drawn in the choice; `opts` stays as each picture's alt text. */
+  optFigs?: string[];
+}
 /** Sort cards into buckets. */
 export interface ClassifyStep extends Base { kind: 'classify'; buckets: string[]; cards: { text: string; bucket: number }[] }
 /** Type the answer (numbers: fractions and decimals are compared by value). */

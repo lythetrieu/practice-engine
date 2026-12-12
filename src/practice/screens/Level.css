@@ -431,3 +431,25 @@
 .pa .lv-hints-old ol { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--muted); }
 .pa .lv-hints > .lv-hint { margin: 0; }
 .pa .lv-hints-old + .lv-hint { padding-top: 8px; border-top: 1px solid var(--ok-tint); }
+
+/* Choices drawn as pictures (pack choiceFigures): tiles with the letter above the picture. A phone fits three in a row
+   (five choices wrap to 3 + 2, four to 2 + 2); a wider screen puts them all in one row, as on the test. */
+.pa .ls-choices.is-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pa .ls-choices.is-figs.n4, .pa .ls-choices.is-figs.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pa .ls-choices.is-figs .ls-choice { position: relative; flex-direction: column; align-items: center; gap: 6px; min-height: 0; padding: 8px 6px 10px; }
+.pa .ls-choices.is-figs .ls-opt-fig { flex: none; display: flex; justify-content: center; width: 100%; }
+.pa .ls-opt-fig svg { display: block; width: 100%; max-width: 104px; height: auto; }
+/* with picture choices the stem's figure gives up some height, so the question and its choices fit one screen */
+.pa .lv-main:has(.ls-choices.is-figs) .lv-fig svg { max-height: 230px; }
+.pa .ls-choices.is-figs .ls-mark { position: absolute; top: -10px; right: -10px; box-shadow: 0 0 0 3px #FFFFFF; }
+.pa .ls-choices.is-figs .ls-tag, .pa .ls-choices.is-figs .ls-elim-tag { display: none; }
+.pa .ls-choices.is-figs .ls-choice.is-struck .ls-opt-fig { opacity: .35; }
+@container pa (min-width: 560px) {
+  .pa .ls-choices.is-figs.n3, .pa .ls-choices.is-figs.n4, .pa .ls-choices.is-figs.n5, .pa .ls-choices.is-figs.n6 { grid-template-columns: repeat(var(--figs-n, 5), minmax(0, 1fr)); }
+  .pa .ls-choices.is-figs.n3 { --figs-n: 3; } .pa .ls-choices.is-figs.n4 { --figs-n: 4; } .pa .ls-choices.is-figs.n6 { --figs-n: 6; }
+}
+.pa .lv-ratecard-opts.has-figs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pa .lv-ratecard-opts.has-figs li { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pa .lv-lookback-fig svg { max-width: 120px; }
+/* underlined words in a passage (<u>…</u>) */
+.pa .lv-passage u { text-decoration-thickness: 2px; text-underline-offset: 3px; }

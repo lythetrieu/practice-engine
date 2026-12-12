@@ -6,7 +6,7 @@
 //   goes through the store's finish() like any lesson (XP, stars, streak, mistakes to Review);
 // - in Review: the missed steps that are due, one after another;
 // - the sample list (#level, dev only): nothing is saved, with its own summary.
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react';
 import { useApp } from '../ctx';
 import { config } from '../../pack';
 import { LESSONS } from '../curriculum';
@@ -19,6 +19,7 @@ import type { More } from '../tutor/pick';
 import { FORMAT, CHIP, STAGE_LABEL, type RateStep, type ReflectStep, type MultiStep, type Level as L, type Step, type FillStep, type TableStep, type McStep, type ClassifyStep, type TypedStep, type SprintStep, type MistakeStep, type OrderStep, type HotStep, type InlineStep, type EstimateStep, type LearnStep } from '../levels/types';
 import { blank, ready, grade, num, tableInputs, type Ans } from '../levels/grade';
 import { Sheet, STAR, FLAME, RowMark, Letter, focusSoon } from '../ui';
+import { letterOf } from '../letters';
 import { ReportSheet, FlagButton, type QuestionContext } from '../report';
 import { setErrorStep } from '../errors';
 import { TutorAsk, PipHint } from './TutorAsk';
@@ -269,7 +270,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
   // The hint ladder (TUTOR_PLAN.md, feature 7): up to 3 hints, fewer as the skill grows; none in checks.
   const stop = stopOfKey(key) || run.id;
   // the step's ladder is fixed when the step opens (a general line seen now still shows while this step is open)
-  if (stepHints.current?.key !== key) stepHints.current = { key, ...hintsFor(S, key, genericSeen.current) };
+  if (stepHints.current?.key !== key) stepHints.current = { key, ...hintsFor(S, key, genericSeen.current, i) };
   const ladder = graded && !TEST_MODES.has(run.mode) && (S.stage === 'practice' || S.stage === 'guided') && !['learn', 'sprint', 'estimate', 'reflect'].includes(S.kind)
     ? stepHints.current.list.slice(0, run.mode === 'demo' ? 3 : hintBudget(p.tutor.skills[stop])) : [];
   const hint = ladder.length ? ladder : null;
@@ -366,7 +367,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
             <tbody>{S.tbl.rows.map((r, ri) => <tr key={ri}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
           </table></div>
         ) : null}
-        <Activity s={S} a={ans} set={setAns} checked={checked} elim={elim} />
+        <Activity s={S} a={ans} set={setAns} checked={checked} elim={elim} pos={i} />
         {/* always in the page, so the hint is read out when it fills in */}
         <div id="lv-hint" aria-live="polite">{hintsShown && hint && !checked ? (
           // the pack's reviewed hints, said by the mascot one at a time
@@ -462,7 +463,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
               </button>
             </div>
             <div className="lv-sheet-body" id="lv-sheet-body" hidden={!sheetOpen}>
-              {graded && !right && S.kind === 'mc' ? <p className="lv-rightis"><b>Correct answer: {LETTERS[S.ans]}</b></p> : null}
+              {graded && !right && S.kind === 'mc' ? <p className="lv-rightis"><b>Correct answer: {letterOf(S.ans, i)}</b></p> : null}
               {wrongNote(S, ans, right) ? <p className="lv-wrong"><b>Why not that one:</b> {wrongNote(S, ans, right)}</p> : null}
               <Explain key={key} text={explainFor(S, ans, right)} />
               {graded && !right && run.mode !== 'demo' && run.mode !== 'placement' ? <p className="ls-saved lv-saved">{run.mode === 'review' ? 'Still in Review' : 'Saved to Review'}</p> : null}
@@ -527,13 +528,13 @@ export function PassagePanel({ p, bottom = 0 }: { p: BankPassage; bottom?: numbe
           ? paras.map((st, si) => (
             <div key={si} className="lv-stanza">
               {st.split('\n').map((ln, li) => { line += 1; return (
-                <div key={li} className="lv-line"><span className="lv-ln" aria-hidden={line % 5 !== 0}>{line % 5 === 0 ? line : ''}</span><span>{ln}</span></div>
+                <div key={li} className="lv-line"><span className="lv-ln" aria-hidden={line % 5 !== 0}>{line % 5 === 0 ? line : ''}</span><span>{underlined(ln)}</span></div>
               ); })}
             </div>
           ))
           : paras.map((t, k) => (
             <div key={k}>
-              <p className="lv-para">{p.kind === 'ra' ? null : <span className="lv-pn">{k + 1}</span>}<span>{t}</span></p>
+              <p className="lv-para">{p.kind === 'ra' || p.nonum ? null : <span className="lv-pn">{k + 1}</span>}<span>{underlined(t)}</span></p>
               {p.tbl && p.tblAfter === k + 1 ? (
                 <div className="lv-tbl" tabIndex={0} role="region" aria-label={p.tbl.caption || 'Table'}><table>
                   {p.tbl.caption ? <caption>{p.tbl.caption}</caption> : null}
@@ -547,6 +548,21 @@ export function PassagePanel({ p, bottom = 0 }: { p: BankPassage; bottom?: numbe
       </div>
     </aside>
   );
+}
+
+/** Passage text with <u>…</u> (or [u]…[/u]) underlined, as React nodes: the rest stays plain text, never markup. */
+export function underlined(t: string): ReactNode {
+  if (!/<u>|\[u\]/.test(t)) return t;
+  const out: ReactNode[] = [];
+  const re = /(?:<u>|\[u\])([\s\S]*?)(?:<\/u>|\[\/u\])/g;
+  let last = 0, m: RegExpExecArray | null;
+  while ((m = re.exec(t))) {
+    if (m.index > last) out.push(t.slice(last, m.index));
+    out.push(<u key={m.index}>{m[1]}</u>);
+    last = re.lastIndex;
+  }
+  if (last < t.length) out.push(t.slice(last));
+  return out;
 }
 
 /** What the chip above a step says (student words; the test's own type names where they are real). */
@@ -586,7 +602,7 @@ const STRATEGY: Partial<Record<Step['kind'], string>> = {
     strategy for this kind of step) only when the question has none, and only one not shown yet this round, marked as a
     reminder (sim test 2026-10-27: the same definition came up on every question, fitting few of them); on multiple
     choice, a last rung that crosses out one wrong answer with its "why not" note. `generic` lists the general rungs. */
-function hintsFor(s: Step, key: string, seen: Set<string>): { list: string[]; generic: Set<string> } {
+function hintsFor(s: Step, key: string, seen: Set<string>, pos = 0): { list: string[]; generic: Set<string> } {
   const learn = LEVEL_OF[key.split('/')[0]]?.steps.find((x): x is LearnStep => x.kind === 'learn');
   const list: string[] = [], generic = new Set<string>();
   if (s.hint) list.push(short(s.hint));
@@ -597,7 +613,7 @@ function hintsFor(s: Step, key: string, seen: Set<string>): { list: string[]; ge
   }
   if (s.kind === 'mc') {
     const k = elimChoice(s);
-    if (k !== null) list.push(`It’s not choice ${LETTERS[k]}.${s.wrongWhy?.[k] ? ' ' + s.wrongWhy[k] : ''}`);
+    if (k !== null) list.push(`It’s not choice ${letterOf(k, pos)}.${s.wrongWhy?.[k] ? ' ' + s.wrongWhy[k] : ''}`);
   }
   return { list, generic };
 }
@@ -662,9 +678,10 @@ function BossBar() {
 
 // ---------------------------------------------------------------- activities
 
-type ActProps<S extends Step> = { s: S; a: Ans; set: (a: Ans) => void; checked: boolean; elim?: boolean };
+/** `pos`: the step's place in its round or test section (0-based), for the pack's alternating choice letters. */
+type ActProps<S extends Step> = { s: S; a: Ans; set: (a: Ans) => void; checked: boolean; elim?: boolean; pos?: number };
 
-export function Activity(p: { s: Step; a: Ans; set: (a: Ans) => void; checked: boolean; elim: boolean }) {
+export function Activity(p: { s: Step; a: Ans; set: (a: Ans) => void; checked: boolean; elim: boolean; pos?: number }) {
   const { s } = p;
   switch (s.kind) {
     case 'estimate': return <Estimate {...p} s={s} />;
@@ -735,7 +752,9 @@ function RatePreview({ s }: { s: RateStep }) {
       {o.box ? <div className="lv-box-text" dangerouslySetInnerHTML={{ __html: boxHtml(o.box) }} /> : null}
       {o.html ? <p className="lv-ratecard-q" dangerouslySetInnerHTML={{ __html: o.prompt }} /> : <p className="lv-ratecard-q">{o.prompt}</p>}
       {o.fig ? <div className="lv-fig" dangerouslySetInnerHTML={{ __html: o.fig }} /> : null}
-      {opts ? <ol className="lv-ratecard-opts">{opts.map((t, k) => <li key={k}><span>{LETTERS[k]}</span>{t}</li>)}</ol> : null}
+      {opts ? <ol className={'lv-ratecard-opts' + (o.kind === 'mc' && o.optFigs ? ' has-figs' : '')}>{opts.map((t, k) => (
+        <li key={k}><span>{letterOf(k)}</span>{o.kind === 'mc' && o.optFigs?.[k] ? <span className="ls-opt-fig" role="img" aria-label={t} dangerouslySetInnerHTML={{ __html: o.optFigs[k] }} /> : t}</li>
+      ))}</ol> : null}
       <p className="lv-ratecard-note">No need to solve it. Just say if you could.</p>
     </div>
   );
@@ -754,6 +773,7 @@ function Reflect({ s, a, set, checked }: ActProps<ReflectStep>) {
         {o.html ? <p className="lv-lookback-q" dangerouslySetInnerHTML={{ __html: o.prompt }} /> : <p className="lv-lookback-q">{o.prompt}</p>}
         {o.fig ? <div className="lv-fig" dangerouslySetInnerHTML={{ __html: o.fig }} /> : null}
         {ans ? <p className="lv-lookback-ans"><b>Answer:</b> {ans}</p> : null}
+        {o.kind === 'mc' && o.optFigs?.[o.ans] ? <div className="lv-fig lv-lookback-fig" role="img" aria-label={o.opts[o.ans]} dangerouslySetInnerHTML={{ __html: o.optFigs[o.ans] }} /> : null}
         <p className="lv-lookback-why">{plainExp(o.exp, o)}</p>
       </div>
       <div className="ls-choices lv-reflect" role="group" aria-label="What tripped you up?">
@@ -965,10 +985,12 @@ function Passage({ p }: { p: NonNullable<McStep['passage']> }) {
 /** Tap an answer to choose it. Eliminate (the real test's Answer Eliminator) is a mode: while it is on,
     tapping an answer crosses it out (or brings it back), to rule out answers you know are wrong. Turn it off
     to choose. Choosing a crossed-out answer brings it back. */
-function Mc({ s, a, set, checked, elim }: ActProps<McStep>) {
+function Mc({ s, a, set, checked, elim, pos = 0 }: ActProps<McStep>) {
   const { sfx } = useApp();
   if (a.kind !== 'mc') return null;
   const graded = s.graded !== false;
+  // choices drawn as pictures (pack choiceFigures): one row of tiles, the letter above each picture
+  const figs = s.optFigs && s.optFigs.length === s.opts.length ? s.optFigs : null;
   const tap = (k: number) => {
     if (checked) return;
     if (elim) {
@@ -981,7 +1003,7 @@ function Mc({ s, a, set, checked, elim }: ActProps<McStep>) {
     <>
       {s.passage ? <Passage p={s.passage} /> : null}
       {elim && !checked ? <p className="lv-elim-on" role="status">Eliminate is on: tap the answers you are sure are wrong to cross them out. Tap Eliminate again to choose your answer.</p> : null}
-      <div className={'ls-choices' + (s.long ? ' lv-long' : '') + (elim ? ' is-elim' : '') + (!s.pid && !s.passage && gridChoices(s.opts, s.long) ? ' is-grid' : '') + (checked ? ' is-checked' : '')} role="group" aria-label="Answer choices">
+      <div className={'ls-choices' + (s.long ? ' lv-long' : '') + (elim ? ' is-elim' : '') + (figs ? ' is-figs n' + s.opts.length : !s.pid && !s.passage && gridChoices(s.opts, s.long) ? ' is-grid' : '') + (checked ? ' is-checked' : '')} role="group" aria-label="Answer choices">
         {s.opts.map((t, k) => {
           const picked = a.v === k;
           const struck = a.struck.includes(k);
@@ -991,8 +1013,10 @@ function Mc({ s, a, set, checked, elim }: ActProps<McStep>) {
           return (
             <button key={k} type="button" aria-pressed={elim ? struck : picked} aria-disabled={checked}
               className={'ls-choice press' + tone + (struck ? ' is-struck' : '') + (checked ? ' is-locked' : '')} onClick={() => tap(k)}>
-              <Letter i={k} />
-              <span className="ls-opt">{s.long ? <><b className="lv-long-label">Paragraph {LETTERS[k]}</b>{t}</> : t}</span>
+              <Letter i={k} pos={pos} />
+              {figs?.[k]
+                ? <span className="ls-opt ls-opt-fig" role="img" aria-label={t} dangerouslySetInnerHTML={{ __html: figs[k] }} />
+                : <span className="ls-opt">{s.long ? <><b className="lv-long-label">Paragraph {LETTERS[k]}</b>{t}</> : t}</span>}
               {struck && !checked ? <span className="ls-elim-tag">crossed out</span> : null}
               {isAns && graded ? <RowMark ok /> : isNo ? <RowMark ok={false} /> : null}
             </button>

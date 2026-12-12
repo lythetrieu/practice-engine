@@ -67,6 +67,11 @@ export const configSchema = z.object({
   }).strict().optional(),
   sections: z.array(section).min(1),
   formats: z.array(z.enum(FORMATS)).min(1),
+  // The letters on answer choices. One set: every question uses it. Several sets: they take turns by the question's
+  // place in its round or test section (1st question set 1, 2nd set 2, …), as on tests that print A–D on odd items
+  // and J–M on even ones (["ABCDE", "JKLMN"]). A question with n choices uses the first n letters of its set.
+  choiceLetters: z.array(z.string().regex(/^[A-Z]{2,6}$/, 'a set of 2–6 capital letters, like "ABCDE"')
+    .refine((x) => new Set(x).size === x.length, 'a letter is used twice in one set')).min(1).default(['ABCDEF']),
   practice: z.object({
     dailyGoal: z.number().int().min(1).default(20),
     lessonQuestions: z.number().int().min(1).max(30).default(10),
@@ -86,6 +91,11 @@ export const configSchema = z.object({
       allowBack: z.boolean().default(true),
       skills: z.record(z.string(), z.number().int().min(0)).optional(),   // a blueprint: questions per skill
     }).strict()).min(1),
+    // Fixed forms (optional): a form id, then for each test section the question ids in the order they are asked.
+    // The start screen then offers the forms (and a new mix, unless `mix: false`). The value may also be the path of
+    // a YAML or JSON file inside the pack that holds this map.
+    forms: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
+    mix: z.boolean().default(true),             // with forms: also offer a test drawn from the whole pack
     timeOptions: z.array(z.object({ id, label: text, note: z.string().optional(), factor: z.number().positive().nullable() }).strict())
       .min(1).default([{ id: 'standard', label: 'Standard', factor: 1 }]),
     rules: z.array(text).default([]),
@@ -115,6 +125,9 @@ export const configSchema = z.object({
   }).strict(),
 }).strict();
 
+// fullTest.forms, after a file path is read: form id → test section → question ids in order
+export const formsSchema = z.record(id, z.record(id, z.array(id).min(1)));
+
 // ---------------------------------------------------------------- skills.yaml, curriculum.yaml, passages
 
 // `requires`: the skills this one builds on (the adaptive tutor looks there for gaps). Must not form a cycle.
@@ -125,7 +138,8 @@ export const passageSchema = z.object({
   title: z.string().optional(),
   genre: z.string().optional(),               // e.g. literary, informational, poem, argument
   intro: z.string().optional(),
-  paragraphs: z.array(text).min(1),
+  paragraphs: z.array(text).min(1),           // <u>…</u> underlines words (e.g. the part a question asks about)
+  numbered: z.boolean().default(true),        // false: no paragraph numbers (the text numbers its own sentences)
   source: z.string().optional(),              // a credit line ("Written for this pack.")
 }).strict();
 
@@ -149,7 +163,8 @@ const common = (teach) => ({
 });
 
 const SHAPES = {
-  mc: { choices: z.array(text).min(2).max(6), answer: letter, whyWrong: z.array(z.string().nullable()).optional() },
+  // choiceFigures: one .svg file per choice (inside the pack), drawn in the choice; the choice's text is its alt text.
+  mc: { choices: z.array(text).min(2).max(6), answer: letter, whyWrong: z.array(z.string().nullable()).optional(), choiceFigures: z.array(text).min(2).max(6).optional() },
   multi: { choices: z.array(text).min(2).max(6), answer: z.array(letter).min(1) },
   typed: { answer: z.union([z.number(), z.string()]), prefix: z.string().optional(), suffix: z.string().optional() },
   inline: { text },                           // "The dog [[run|*runs|running]] home." (* marks the right word)

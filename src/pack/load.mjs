@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { FORMATS, configSchema, curriculumSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
+import { FORMATS, configSchema, curriculumSchema, formsSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
 
 const LETTERS = 'ABCDEF';
 
@@ -102,6 +102,9 @@ export function loadPack(dir) {
       const ok = check(passageSchema, p, rel(f), () => (Array.isArray(v) ? p?.id ?? `#${i + 1}` : p?.id));
       if (!ok) continue;
       if (passages[ok.id]) err(rel(f), ok.id, `passage id "${ok.id}" is used twice`);
+      for (const para of ok.paragraphs) for (const m of para.matchAll(/<\/?([a-z0-9]+)[^>]*>/gi)) {
+        if (!/^<\/?u>$/i.test(m[0])) err(rel(f), ok.id, `tag ${m[0]} would show as text: a passage may only use <u>…</u>`);
+      }
       passages[ok.id] = { ...ok, file: rel(f) };
     }
   }
@@ -178,16 +181,27 @@ export function loadPack(dir) {
     }
     if (section && !sectionIds.has(section)) fail(`section "${section}" is not in pack.yaml sections`);
     if (qn.passage && !passages[qn.passage]) fail(`passage "${qn.passage}" not found in passages/`);
-    let fig;
-    if (qn.figure) {
-      const fp = inside(file, w, qn.figure);
-      if (!fp) { /* recorded */ } else if (!existsSync(fp)) fail(`figure not found: ${qn.figure}`);
-      else { fig = readFileSync(fp, 'utf8'); svgProblems(fig).forEach((m) => fail(`${qn.figure}: ${m}`)); }
+    /** An SVG file of the pack, checked, with its ids made its own (several figures share one page). */
+    const svgFile = (p) => {
+      const fp = inside(file, w, p);
+      if (!fp) return undefined;                // recorded
+      if (!existsSync(fp)) { fail(`figure not found: ${p}`); return undefined; }
+      const svg = readFileSync(fp, 'utf8');
+      const bad = svgProblems(svg);
+      bad.forEach((m) => fail(`${p}: ${m}`));
+      return bad.length ? undefined : scopeSvgIds(svg);
+    };
+    const fig = qn.figure ? svgFile(qn.figure) : undefined;
+    let optFigs;
+    if (qn.choiceFigures) {
+      if (qn.choiceFigures.length !== qn.choices.length) fail(`choiceFigures has ${qn.choiceFigures.length} files for ${qn.choices.length} choices`);
+      else optFigs = qn.choiceFigures.map(svgFile);
     }
     if (qn.html) htmlProblems(qn.prompt).forEach((m) => fail(`prompt: ${m}`));
     const step = toStep(qn, fail);
     if (errors.length > before || !step) return null;
     if (fig) step.fig = fig;
+    if (optFigs) step.optFigs = optFigs;
     return { step, section };
   };
 
@@ -253,13 +267,48 @@ export function loadPack(dir) {
     const have = count[t.section] || 0;
     if (have < t.questions) err('pack.yaml', `fullTest.sections.${t.section}.questions`, `the full test asks ${t.questions} ${t.section} questions but the pack has only ${have}`);
   }
+  // ---- choice letters: every set has a letter for each choice
+  const shortest = Math.min(...config.choiceLetters.map((x) => x.length));
+  for (const s of steps) {
+    const n = s.step.opts?.length || 0;
+    if (n > shortest) err(seen.get(s.id) ?? 'questions', s.id, `${n} choices, but a set in choiceLetters has only ${shortest} letters`);
+  }
+  // ---- full test: fixed forms (a map, or a file that holds it)
+  let forms;
+  const ft = config.fullTest;
+  if (ft.forms !== undefined) {
+    let raw = ft.forms, ffile = 'pack.yaml';
+    if (typeof raw === 'string') {
+      const f = inside('pack.yaml', 'fullTest.forms', raw);
+      ffile = raw;
+      raw = !f ? null : existsSync(f) ? read(f) : (err('pack.yaml', 'fullTest.forms', `file not found: ${ft.forms}`), null);
+    }
+    forms = raw === null ? null : check(formsSchema, raw, ffile, null, typeof ft.forms === 'string' ? '' : 'fullTest.forms');
+    const byId = new Map(steps.map((x) => [x.id, x]));
+    const testSecs = ft.sections.map((t) => t.section);
+    for (const [fid, secs] of Object.entries(forms || {})) {
+      const w0 = `form ${fid}`;
+      for (const k of Object.keys(secs)) if (!testSecs.includes(k)) err(ffile, w0, `section "${k}" is not a section of the full test (${testSecs.join(', ')})`);
+      for (const k of testSecs) if (!secs[k]) err(ffile, w0, `no questions for the section "${k}"`);
+      const used = new Set();
+      for (const [k, ids] of Object.entries(secs)) for (const qid of ids) {
+        const it = byId.get(qid);
+        if (used.has(qid)) err(ffile, `${w0} › ${k}`, `question "${qid}" is in this form twice`);
+        used.add(qid);
+        if (!it) err(ffile, `${w0} › ${k}`, `question "${qid}" is not in the pack`);
+        else if (it.section !== k) err(ffile, `${w0} › ${k}`, `question "${qid}" belongs to section "${it.section}"`);
+        else if (it.step.graded === false) err(ffile, `${w0} › ${k}`, `question "${qid}" is not scored, so it cannot be in a test`);
+      }
+    }
+  }
   for (const s of config.sections) if (!worlds.some((w) => w.section === s.id)) warn('curriculum.yaml', '', `section "${s.id}" has no worlds (it will not show on the map)`);
   for (const sk of skillList) if (!steps.some((x) => x.skill === sk.id)) warn('skills.yaml', sk.id, 'no questions use this skill');
   for (const p of Object.values(passages)) if (!steps.some((x) => x.pid === p.id)) warn(p.file, p.id, 'no question uses this passage');
 
   if (errors.length) return { ok: false, errors, warnings };
   const pack = {
-    config: { ...config, formats: config.formats.filter((f) => FORMATS.includes(f)) },
+    // the forms' questions travel with the bank; the config keeps only the form ids for the start screen
+    config: { ...config, formats: config.formats.filter((f) => FORMATS.includes(f)), fullTest: { ...config.fullTest, forms: forms ? Object.keys(forms) : undefined } },
     logo,
     mascot,
     skills,
@@ -267,9 +316,10 @@ export function loadPack(dir) {
     counts: count,
   };
   const bank = {
-    version: hash(JSON.stringify([steps, passages, teach])),
+    version: hash(JSON.stringify([steps, passages, teach, forms ?? null])),
     items: steps,
-    passages: Object.fromEntries(Object.values(passages).map((p) => [p.id, { id: p.id, title: p.title, genre: p.genre, intro: p.intro, paras: p.paragraphs, src: p.source }])),
+    ...(forms ? { forms } : {}),
+    passages: Object.fromEntries(Object.values(passages).map((p) => [p.id, { id: p.id, title: p.title, genre: p.genre, intro: p.intro, paras: p.paragraphs, src: p.source, ...(p.numbered ? {} : { nonum: true }) }])),
     teach,
   };
   return { ok: true, errors, warnings, pack, bank, stats: { questions: steps.length, passages: Object.keys(passages).length, lessons: worlds.reduce((n, w) => n + w.lessons.length, 0), worlds: worlds.length } };
@@ -426,6 +476,19 @@ export function hash(s) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Gives a figure's ids (and the url(#…) and href="#…" that point at them) a prefix of its own, from a hash of the
+    figure, so two figures on one page that both define id="stripes" each keep their own. */
+export function scopeSvgIds(svg) {
+  const ids = [...svg.matchAll(/\sid\s*=\s*["']([^"']+)["']/g)].map((m) => m[1]);
+  if (!ids.length) return svg;
+  const pre = `f${hash(svg).slice(0, 6)}-`;
+  const known = new Set(ids);
+  return svg
+    .replace(/(\sid\s*=\s*["'])([^"']+)(["'])/g, (m, a, x, b) => a + pre + x + b)
+    .replace(/url\(\s*#([^)\s]+)\s*\)/g, (m, x) => (known.has(x) ? `url(#${pre}${x})` : m))
+    .replace(/(href\s*=\s*["'])#([^"']+)(["'])/g, (m, a, x, b) => (known.has(x) ? `${a}#${pre}${x}${b}` : m));
 }
 
 /** A pack is trusted content, but a figure is put on the page as markup: keep scripts and event handlers out. */

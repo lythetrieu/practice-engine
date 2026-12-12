@@ -2,11 +2,11 @@
 // The two shipped packs must load clean; tests/fixtures/broken-pack must be rejected for each of its mistakes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatProblems, htmlProblems, loadPack, numberOf, packDir, svgProblems } from '../src/pack/load.mjs';
+import { formatProblems, htmlProblems, loadPack, numberOf, packDir, scopeSvgIds, svgProblems } from '../src/pack/load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const load = (name) => loadPack(packDir(ROOT, name));
@@ -256,4 +256,91 @@ test('htmlProblems allows b i u em strong sub sup br only', () => {
   assert.deepEqual(htmlProblems('x<sup>2</sup> + <b>y</b><br>and <em>z</em>'), []);
   assert.ok(htmlProblems('<a href="x">link</a>').length > 0);
   assert.ok(htmlProblems('<b class="big">x</b>').length > 0);
+});
+
+// ---------------------------------------------------------------- choice figures, choice letters, fixed forms, passages
+
+const SVG = (id) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><defs><pattern id="${id}" width="2" height="2"/></defs><rect width="10" height="10" fill="url(#${id})"/></svg>`;
+const addFigs = (d, files = ['a', 'b', 'c']) => {
+  mkdirSync(path.join(d, 'fig'), { recursive: true });
+  for (const f of files) writeFileSync(path.join(d, 'fig', `${f}.svg`), SVG('stripes'));
+};
+const withChoiceFigs = (list) => (s) => s.replace('  answer: B\n', `  answer: B\n  choiceFigures: [${list}]\n`);
+
+test('choiceFigures: one checked figure per choice, inlined with ids of its own', () => {
+  const r = mutate((d) => { addFigs(d); rewrite(d, 'questions/math.yaml', withChoiceFigs('fig/a.svg, fig/b.svg, fig/c.svg')); });
+  assert.equal(r.ok, true, formatProblems(r.errors));
+  const st = r.bank.items.find((x) => x.id === 't-add-1').step;
+  assert.equal(st.optFigs.length, 3);
+  assert.equal(st.opts[0], '6');                       // the text stays, as the picture's alt text
+  assert.doesNotMatch(st.optFigs[0], /id="stripes"/);   // scoped
+  assert.match(st.optFigs[0], /url\(#f[0-9a-f]{6}-stripes\)/);
+});
+
+test('choiceFigures: a count that does not match the choices, or a missing or unsafe file, is an error', () => {
+  const few = mutate((d) => { addFigs(d); rewrite(d, 'questions/math.yaml', withChoiceFigs('fig/a.svg, fig/b.svg')); });
+  assert.match(few.errors.map((e) => e.message).join('\n'), /choiceFigures has 2 files for 3 choices/);
+  const missing = mutate((d) => { addFigs(d); rewrite(d, 'questions/math.yaml', withChoiceFigs('fig/a.svg, fig/b.svg, fig/zzz.svg')); });
+  assert.match(missing.errors.map((e) => e.message).join('\n'), /figure not found: fig\/zzz\.svg/);
+  const unsafe = mutate((d) => { addFigs(d); writeFileSync(path.join(d, 'fig', 'c.svg'), '<svg onload="x()"></svg>'); rewrite(d, 'questions/math.yaml', withChoiceFigs('fig/a.svg, fig/b.svg, fig/c.svg')); });
+  assert.match(unsafe.errors.map((e) => e.message).join('\n'), /event handlers/);
+});
+
+test('choiceLetters: defaults to one set, and every set needs a letter per choice', () => {
+  assert.deepEqual(loadPack(fixture('valid-pack')).pack.config.choiceLetters, ['ABCDEF']);
+  const ok = mutate((d) => rewrite(d, 'pack.yaml', (s) => s + '\nchoiceLetters: [ABCD, JKLM]\n'));
+  assert.equal(ok.ok, true, formatProblems(ok.errors));
+  assert.deepEqual(ok.pack.config.choiceLetters, ['ABCD', 'JKLM']);
+  const short = mutate((d) => rewrite(d, 'pack.yaml', (s) => s + '\nchoiceLetters: [AB, JK]\n'));
+  assert.match(short.errors.map((e) => e.message).join('\n'), /3 choices, but a set in choiceLetters has only 2 letters/);
+  const twice = mutate((d) => rewrite(d, 'pack.yaml', (s) => s + '\nchoiceLetters: [ABA]\n'));
+  assert.equal(twice.ok, false);
+});
+
+const withForms = (forms) => (s) => s.replace('  sections:\n    - { section: math, questions: 2 }', `  forms: ${forms}\n  sections:\n    - { section: math, questions: 2 }`);
+
+test('fullTest.forms: a form file is read; the bank carries the forms and the config only their ids', () => {
+  const r = mutate((d) => {
+    writeFileSync(path.join(d, 'forms.json'), JSON.stringify({ 'form-a': { math: ['t-add-2', 't-add-1'] }, 'form-b': { math: ['t-times-1'] } }));
+    rewrite(d, 'pack.yaml', withForms('forms.json'));
+  });
+  assert.equal(r.ok, true, formatProblems(r.errors));
+  assert.deepEqual(r.pack.config.fullTest.forms, ['form-a', 'form-b']);
+  assert.deepEqual(r.bank.forms['form-a'].math, ['t-add-2', 't-add-1']);
+  assert.equal(r.pack.config.fullTest.mix, true);
+});
+
+test('fullTest.forms: unknown questions, wrong sections, repeats and a missing section are errors', () => {
+  const r = mutate((d) => rewrite(d, 'pack.yaml', withForms(`{ f1: { math: [t-add-1, t-add-1, nope] }, f2: { verbal: [t-add-1] } }`)));
+  const all = r.errors.map((e) => e.message).join('\n');
+  assert.match(all, /question "t-add-1" is in this form twice/);
+  assert.match(all, /question "nope" is not in the pack/);
+  assert.match(all, /section "verbal" is not a section of the full test/);
+  assert.match(all, /no questions for the section "math"/);
+  const nofile = mutate((d) => rewrite(d, 'pack.yaml', withForms('nothing-here.json')));
+  assert.match(nofile.errors.map((e) => e.message).join('\n'), /file not found: nothing-here\.json/);
+});
+
+test('passages: <u> underlines, numbered: false, and other tags are errors', () => {
+  const ok = mutate((d) => {
+    mkdirSync(path.join(d, 'passages'), { recursive: true });
+    writeFileSync(path.join(d, 'passages', 'p.yaml'), 'id: p1\nnumbered: false\nparagraphs: ["(1) We <u>was</u> late. (2) It rained."]\n');
+    rewrite(d, 'questions/math.yaml', (s) => s.replace('  answer: B\n', '  answer: B\n  passage: p1\n'));
+  });
+  assert.equal(ok.ok, true, formatProblems(ok.errors));
+  assert.equal(ok.bank.passages.p1.nonum, true);
+  assert.match(ok.bank.passages.p1.paras[0], /<u>was<\/u>/);
+  const bad = mutate((d) => {
+    mkdirSync(path.join(d, 'passages'), { recursive: true });
+    writeFileSync(path.join(d, 'passages', 'p.yaml'), 'id: p1\nparagraphs: ["A <b>bold</b> move."]\n');
+  });
+  assert.match(bad.errors.map((e) => e.message).join('\n'), /tag <b> would show as text/);
+});
+
+test('scopeSvgIds leaves an svg with no ids alone and rewrites only references to its own ids', () => {
+  assert.equal(scopeSvgIds('<svg><rect/></svg>'), '<svg><rect/></svg>');
+  const out = scopeSvgIds('<svg><path id="a"/><use href="#a"/><use href="#other"/><rect fill="url(#a)"/></svg>');
+  assert.match(out, /id="f[0-9a-f]{6}-a"/);
+  assert.match(out, /href="#f[0-9a-f]{6}-a"/);
+  assert.match(out, /href="#other"/);
 });

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useApp } from './ctx';
 import { streak, weekXp, today, daysBetween } from './store';
+import { letterOf } from './letters';
 
 export const FLAME = 'M12 2.5c.7 3.4 5 5 5 10a5 5 0 0 1-10 0c0-2.1 1-3.5 2.2-4.4.1 1.8.9 2.9 2 3.3-.8-3.2.1-6.2.8-8.9z';
 export const STAR = 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z';
@@ -117,9 +118,10 @@ export function RowMark({ ok }: { ok: boolean }) {
   );
 }
 
-/** The letter of an answer choice: shown as A-D, read as "Choice A:" so explanations that say "Choice C" make sense. */
-export function Letter({ i }: { i: number }) {
-  const l = 'ABCD'[i];
+/** The letter of an answer choice: shown as A–D (or the pack's letters for the question's place, `pos`), read as
+    "Choice A:" so explanations that say "Choice C" make sense. */
+export function Letter({ i, pos = 0 }: { i: number; pos?: number }) {
+  const l = letterOf(i, pos);
   return <span className="ls-letter"><span aria-hidden="true">{l}</span><span className="sr">Choice {l}: </span></span>;
 }
 

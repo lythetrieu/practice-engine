@@ -17,6 +17,7 @@ import { Play as LevelPlay, levelItems, type Item, type Run } from './Level';
 interface Question { id: string; stem: string; opts: string[]; ans: number; why?: string[]; exp: string; sample?: boolean; hint?: string }
 const questionStep = (q: Question): McStep => ({ id: q.id, kind: 'mc', stage: 'practice', prompt: q.stem, opts: q.opts, ans: q.ans, why: q.why, exp: q.exp });
 import { Sheet, FLAME, STAR, RowMark, Letter } from '../ui';
+import { letterOf } from '../letters';
 import { ReportSheet, FlagButton } from '../report';
 import { MascotFace } from '../Mascot';
 import './Lesson.css';
@@ -29,7 +30,6 @@ interface LevelSetup { run: Run }
 
 /** A unit check id ("<section>-<world>-check"), as [id, section, world] like a regex match, or null. */
 const CHECK_RE = { exec: (id: string): [string, string, string] | null => { const x = parseStopId(id); return x && x.rest === 'check' ? [id, x.subject, String(x.world)] : null; }, test: (id: string) => !!parseStopId(id) && parseStopId(id)!.rest === 'check' };
-const LETTERS = 'ABCD';
 
 // A half-done round with exactly these steps, to carry on from.
 function resumeOf(p: Progress, id: string, items: Item[]) {
@@ -375,7 +375,7 @@ function Play({ s }: { s: Setup }) {
                   <button type="button" aria-pressed={isPicked} aria-disabled={checked}
                     className={'ls-choice press' + tone + (isStruck ? ' is-struck' : '') + (checked ? ' is-locked' : '') + react}
                     onClick={() => pick(i)}>
-                    <Letter i={i} />
+                    <Letter i={i} pos={q} />
                     <span className="ls-opt">{text}</span>
                     {isStruck && !isAns && !isNo ? <span className="ls-elim-tag">eliminated</span> : null}
                     {isAns ? <RowMark ok /> : isNo ? <RowMark ok={false} /> : null}
@@ -440,7 +440,7 @@ function Play({ s }: { s: Setup }) {
               <p className="ls-nq">Not quite.</p>
               <p className="ls-answer fx-pop">
                 <span className="ls-answer-dot" aria-hidden="true"><Check size={12} w={3.6} /></span>
-                <span>Answer: <b>{LETTERS[Q.ans]}</b></span>
+                <span>Answer: <b>{letterOf(Q.ans, q)}</b></span>
               </p>
             </div>
             <p className="ls-explain">{wrongText}</p>

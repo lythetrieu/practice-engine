@@ -1,0 +1,8 @@
+# The bank's questions, passages, figures, forms and skills are written by
+# content-research/tachs-bank/to_practice_engine.py in the GTS repo (private). They are owned content, so they stay out
+# of this public repository: run the converter to fill this folder before you build the pack.
+questions/
+passages/
+figures/
+forms.json
+skills.yaml

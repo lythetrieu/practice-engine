@@ -1,0 +1,79 @@
+# The map: worlds per section, lessons per world (each lesson draws on the skills it lists). Written by hand.
+worlds:
+  - section: reading
+    name: Passage Point
+    unit: Reading for facts and ideas
+    lessons:
+      - { title: Main idea, skills: [tachs.reading.main-idea] }
+      - { title: Stated details, skills: [tachs.reading.detail] }
+      - { title: Inference, skills: [tachs.reading.inference] }
+      - { title: Words in context, skills: [tachs.reading.vocab-in-context] }
+      - { title: Cause and effect, skills: [tachs.reading.cause-effect] }
+  - section: reading
+    name: Story Harbor
+    unit: Reading stories and the author's choices
+    lessons:
+      - { title: Compare and contrast, skills: [tachs.reading.compare-contrast] }
+      - { title: Author's purpose, skills: [tachs.reading.author-purpose] }
+      - { title: Characters, skills: [tachs.reading.lit-character] }
+      - { title: Plot and setting, skills: [tachs.reading.lit-plot-setting] }
+      - { title: Theme, skills: [tachs.reading.lit-theme] }
+  - section: reading
+    name: Craft Cove
+    unit: Tone, point of view and figurative language
+    lessons:
+      - { title: Tone and point of view, skills: [tachs.reading.lit-tone-pov] }
+      - { title: Figurative language, skills: [tachs.reading.lit-figurative] }
+  - section: writing
+    name: Editing Desk
+    unit: Revising sentences
+    lessons:
+      - { title: Word usage, skills: [tachs.we.revise-usage] }
+      - { title: Capitals and punctuation, skills: [tachs.we.revise-punctuation] }
+      - { title: Sentence structure, skills: [tachs.we.sentence-structure] }
+      - { title: Clear writing, skills: [tachs.we.clarity] }
+  - section: writing
+    name: Draft Room
+    unit: Organizing writing and finding mistakes
+    lessons:
+      - { title: Add or take out, skills: [tachs.we.add-delete] }
+      - { title: Organization, skills: [tachs.we.organization] }
+      - { title: Find the line with a mistake, skills: [tachs.we.error-line-usage] }
+  - section: math
+    name: Number Yard
+    unit: The five math strands
+    lessons:
+      - { title: Number sense, skills: [tachs.math.number] }
+      - { title: Algebra, skills: [tachs.math.algebra] }
+      - { title: Data and probability, skills: [tachs.math.data] }
+      - { title: Geometry, skills: [tachs.math.geometry] }
+      - { title: Measurement, skills: [tachs.math.measurement] }
+  - section: matrices
+    name: Pattern Grid
+    unit: Rules across rows and down columns
+    lessons:
+      - { title: Two by two, skills: [tachs.ability.figure-matrices.two-by-two] }
+      - { title: Step by step, skills: [tachs.ability.figure-matrices.progression] }
+      - { title: One of each, skills: [tachs.ability.figure-matrices.distribution] }
+      - { title: Put them together, skills: [tachs.ability.figure-matrices.combine] }
+  - section: folding
+    name: Fold Lab
+    unit: Folds and holes
+    lessons:
+      - { title: One fold, skills: [tachs.ability.paper-folding.one-fold] }
+      - { title: Two or more folds, skills: [tachs.ability.paper-folding.two-folds, tachs.ability.paper-folding.three-folds] }
+  - section: classification
+    name: Shape Club
+    unit: What the figures share
+    lessons:
+      - { title: Shading, skills: [tachs.ability.figure-classification.fill, tachs.ability.figure-classification.shaded-half] }
+      - { title: Sides and counts, skills: [tachs.ability.figure-classification.sides, tachs.ability.figure-classification.count] }
+      - { title: Equal parts, skills: [tachs.ability.figure-classification.equal-parts] }
+      - { title: Inside shapes, skills: [tachs.ability.figure-classification.inner-match] }
+  - section: classification
+    name: Shape Family
+    unit: Harder groups
+    lessons:
+      - { title: Shape families, skills: [tachs.ability.figure-classification.family] }
+      - { title: Two rules at once, skills: [tachs.ability.figure-classification.compound] }
+      - { title: Parallel lines, skills: [tachs.ability.figure-classification.parallel] }

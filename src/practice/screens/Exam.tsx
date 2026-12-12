@@ -232,7 +232,7 @@ function Question({ save, put, head, leaveSheet }: { save: ExamSave; put: (s: Ex
             <tbody>{S.tbl.rows.map((r, ri) => <tr key={ri}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody>
           </table></div>
         ) : null}
-        <Activity s={S} a={ans} set={setAns} checked={false} elim={false} />
+        <Activity s={S} a={ans} set={setAns} checked={false} elim={false} pos={save.q} />
       </div>
       <footer className="ls-foot ex-foot">
         {sec.allowBack ? <button type="button" className="pa-btn ghost press ex-back" disabled={save.q === 0} onClick={() => move(save.q - 1)}>Back</button> : null}

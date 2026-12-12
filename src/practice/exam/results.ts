@@ -12,6 +12,7 @@ export interface TestRec {
   id: string;
   at: string;                 // the day it was finished (YYYY-MM-DD)
   mode: string;               // the time option (pack fullTest.timeOptions[].id)
+  form?: string;              // the fixed form it followed (pack fullTest.forms), none for a mixed test
   sections: { id: string; right: number; total: number; seconds: number }[];
   items: { id: string; sec: string; skill: string; c: boolean }[];
 }
@@ -30,12 +31,19 @@ export function scoreExam(plan: ExamPlan, answers: Record<string, Ans>, seconds:
     }
     return { id: s.id, right, total: s.items.length, seconds: Math.round(seconds[k] || 0) };
   });
-  return { id: plan.id, at: day, mode: plan.mode, sections, items };
+  return { id: plan.id, at: day, mode: plan.mode, ...(plan.form ? { form: plan.form } : {}), sections, items };
 }
 
 export const estimateOfTest = (rec: TestRec): Estimate | null =>
   estimate(Object.fromEntries(rec.sections.map((s) => [s.id, { right: s.right, total: s.total }])));
 export const headlineOfTest = (rec: TestRec) => headline(estimateOfTest(rec));
+
+/** "Form 3" for a pack form id (its place in pack.yaml fullTest.forms), or null for a mixed test. */
+export function formLabel(id: string | undefined): string | null {
+  if (!id) return null;
+  const k = config.fullTest.forms?.indexOf(id) ?? -1;
+  return k >= 0 ? `Form ${k + 1}` : id;
+}
 
 /** The lessons that teach a skill, in map order. */
 export const lessonsFor = (skill: string) => Object.values(LESSONS).filter((l) => l.skills.includes(skill)).map((l) => l.id);
@@ -83,5 +91,5 @@ export function cleanTest(v: unknown): TestRec | null {
     .map((s) => ({ id: s.id as string, right: s.right as number, total: s.total as number, seconds: typeof s.seconds === 'number' ? s.seconds : 0 }));
   const items = (r.items as Record<string, unknown>[]).filter((it) => it && typeof it.id === 'string' && typeof it.c === 'boolean')
     .map((it) => ({ id: it.id as string, sec: String(it.sec ?? ''), skill: String(it.skill ?? ''), c: it.c as boolean }));
-  return { id: r.id, at: r.at, mode: typeof r.mode === 'string' ? r.mode : config.fullTest.timeOptions[0].id, sections, items };
+  return { id: r.id, at: r.at, mode: typeof r.mode === 'string' ? r.mode : config.fullTest.timeOptions[0].id, ...(typeof r.form === 'string' && r.form ? { form: r.form } : {}), sections, items };
 }

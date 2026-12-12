@@ -1,0 +1,122 @@
+# TACHS practice pack: six timed sections in the test's order, ten fixed full forms, and pictures as choices on the
+# Ability subtests. Every question is an original practice question written for this pack; none is an official item.
+# questions/, passages/, figures/, forms.json and skills.yaml are written by the converter (see README.md).
+id: tachs
+name: TACHS Practice
+exam: TACHS
+examFull: Test for Admission into Catholic High Schools
+tagline: Short daily practice for the TACHS, from reading to paper folding.
+
+audience:
+  label: Grade
+  options:
+    - { value: 8, label: Grade 8 }
+
+brand:
+  logo: brand/logo.svg
+  colors:
+    primary: "#1F3A5F"
+    primaryDark: "#142740"
+    accent: "#C8553D"
+    reward: "#E0A526"
+    background: "#F8F6F1"
+    frame: "#E4E9F0"
+
+mascot:
+  name: Pip
+
+sections:
+  - { id: reading, name: Reading, description: Informational and literary passages with questions }
+  - { id: writing, name: Written Expression, short: Writing, description: Revising writing and finding the line with a mistake }
+  - { id: math, name: Mathematics, short: Math, description: "Number, algebra, data, geometry and measurement" }
+  - { id: matrices, name: Figure Matrices, short: Matrices, description: Find the figure that completes the grid }
+  - { id: folding, name: Paper Folding, short: Folding, description: Picture the sheet after it is folded and punched }
+  - { id: classification, name: Figure Classification, short: Classification, description: Find the figure that goes with the group }
+
+formats: [mc]
+
+# A–D (A–E on the Ability subtests) on odd questions, J–M (J–N) on even ones, as the test letters them.
+choiceLetters: [ABCDE, JKLMN]
+
+practice:
+  dailyGoal: 20
+  lessonQuestions: 10
+  reviewRound: 8
+  checkPass: 0.7
+
+fullTest:
+  title: Full practice test
+  intro: Six timed sections in the test's order. Pick one of the ten fixed forms, or a new mix.
+  timing: per-section
+  sectionOrder: fixed
+  forms: forms.json
+  mix: true
+  sections:
+    - { section: reading, questions: 23, minutes: 30, allowBack: true }
+    - section: writing
+      questions: 48
+      minutes: 40
+      allowBack: true
+      skills: { tachs.we.revise-usage: 8, tachs.we.sentence-structure: 7, tachs.we.add-delete: 5, tachs.we.organization: 5, tachs.we.clarity: 5, tachs.we.error-line-usage: 18 }
+    - section: math
+      questions: 39
+      minutes: 30
+      allowBack: true
+      skills: { tachs.math.number: 11, tachs.math.algebra: 8, tachs.math.data: 8, tachs.math.geometry: 7, tachs.math.measurement: 5 }
+    - { section: matrices, questions: 22, minutes: 10, allowBack: true }
+    - { section: folding, questions: 16, minutes: 10, allowBack: true }
+    - { section: classification, questions: 22, minutes: 10, allowBack: true }
+  timeOptions:
+    - { id: standard, label: Standard, factor: 1 }
+    - { id: extended, label: Extended time, note: 1.5× on every section, factor: 1.5 }
+  rules:
+    - Each section has its own clock, in a fixed order. When a clock runs out, that section is submitted.
+    - Inside a section you can skip, flag and go back. Once you submit a section, you can't return to it.
+    - Only right answers count, so answer every question.
+    - Choices are lettered A–D (A–E) on odd questions and J–M (J–N) on even ones.
+
+scoring:
+  label: Estimate
+  disclaimer: The score is our estimate of the percent you got right, from original practice questions. It is not a TACHS score; the real test reports percentile ranks (NPR and LPR), which a practice test cannot work out.
+  sections:
+    reading: { type: linear, min: 0, max: 100 }
+    writing: { type: linear, min: 0, max: 100 }
+    math: { type: linear, min: 0, max: 100 }
+    matrices: { type: linear, min: 0, max: 100 }
+    folding: { type: linear, min: 0, max: 100 }
+    classification: { type: linear, min: 0, max: 100 }
+  composite: average
+  compositeLabel: Overall percent right
+  margin: 0
+  round: 1
+
+tips:
+  reading:
+    - Read the question first, then look back in the passage for the line that answers it.
+    - "When a question names a paragraph, reread that paragraph before you look at the choices."
+  writing:
+    - Read the whole sentence with each choice in place. The shortest clear choice is often right.
+    - "\"(No change)\" and \"No mistakes\" are right sometimes. Pick them only after you check each part."
+  math:
+    - Work the problem before you look at the choices, then find your answer.
+    - If a choice is far too big or too small, cross it out first.
+  matrices:
+    - Find the rule across a row, then check it down a column.
+  folding:
+    - Unfold one step at a time. Each fold doubles the holes and mirrors them across the fold line.
+  classification:
+    - Name what the three figures share, then find the one choice that shares it too.
+
+site:
+  title: TACHS Practice — original questions for the Catholic high school entrance test
+  description: Practice for the TACHS with original reading, writing, math and figure questions, ten timed full forms, and a percent-right estimate.
+  heroTitle: TACHS practice, one short lesson a day
+  heroText: Reading, Written Expression, Mathematics and the three Ability subtests, with ten full practice forms timed like test day.
+  features:
+    - { title: All six sections, text: "Reading, Written Expression, Mathematics, Figure Matrices, Paper Folding and Figure Classification." }
+    - { title: Ten full forms, text: "Each form is a complete practice test, timed section by section in the test's order." }
+    - { title: Parent report, text: "Parents see practice time, strong skills and the skills to work on." }
+  faq:
+    - { q: Are these real TACHS questions?, a: "No. Every question is an original practice question written for this app in the style of the test. None is an official TACHS item." }
+    - { q: Is the score a TACHS score?, a: "No. It is our estimate of the percent you got right. The TACHS reports percentile ranks, which a practice test cannot work out." }
+  disclaimer: TACHS is administered by Riverside Insights for the participating Catholic dioceses. This app is not affiliated with or endorsed by them.

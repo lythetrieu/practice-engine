@@ -11,8 +11,9 @@
 // 4. Fill: if the quotas leave space, the freshest units left fill it. A passage that does not fit gives the questions
 //    that do, easy to hard.
 // 5. Order: stand-alone questions first, easy to hard, then the passage sets.
+// A fixed form (pack.yaml fullTest.forms) skips all of that: each section asks the form's questions in the form's order.
 import { config } from '../../pack';
-import type { BankItem } from '../../pack/types';
+import type { BankForm, BankItem } from '../../pack/types';
 
 export interface ExamSection {
   id: string;
@@ -26,6 +27,8 @@ export interface ExamPlan {
   seed: number;
   /** The time option picked (pack fullTest.timeOptions[].id). */
   mode: string;
+  /** The fixed form the test follows (pack fullTest.forms), none for a test drawn from the pack. */
+  form?: string;
   timing: 'total' | 'per-section';
   /** Seconds on the one clock (total timing), null otherwise. */
   totalSeconds: number | null;
@@ -94,16 +97,20 @@ export function pickSection(pool: BankItem[], n: number, seed: number, seen: See
   return [...solo, ...sets.flatMap((pid) => taken.filter((it) => it.pid === pid))];
 }
 
-/** A whole test. `first`: the section to start with when the pack lets the student choose. */
-export function buildExam(items: BankItem[], opts: { seed: number; mode: string; first?: string; seen?: Seen; id?: string }): ExamPlan {
+/** A whole test. `first`: the section to start with when the pack lets the student choose. `form`: a fixed form to
+    follow instead of drawing from the pack. */
+export function buildExam(items: BankItem[], opts: { seed: number; mode: string; first?: string; seen?: Seen; id?: string; form?: { id: string; sections: BankForm } }): ExamPlan {
   const t = config.fullTest;
   const option = t.timeOptions.find((o) => o.id === opts.mode) ?? t.timeOptions[0];
   const factor = option.factor;   // null: no clock
   let secs = t.sections;
   if (t.sectionOrder === 'choose' && opts.first) secs = [...secs.filter((s) => s.section === opts.first), ...secs.filter((s) => s.section !== opts.first)];
+  const known = new Set(items.map((it) => it.id));
   const sections = secs.map((s, k) => {
-    const pool = items.filter((it) => it.section === s.section && it.step.graded !== false);
-    const picked = pickSection(pool, s.questions, opts.seed * 31 + k, opts.seen, s.skills);
+    const fixed = opts.form?.sections[s.section];
+    const picked = fixed
+      ? fixed.filter((id) => known.has(id)).map((id) => ({ id }))
+      : pickSection(items.filter((it) => it.section === s.section && it.step.graded !== false), s.questions, opts.seed * 31 + k, opts.seen, s.skills);
     return {
       id: s.section,
       seconds: t.timing === 'per-section' && factor !== null && s.minutes ? Math.round(s.minutes * 60 * factor) : null,
@@ -115,6 +122,7 @@ export function buildExam(items: BankItem[], opts: { seed: number; mode: string;
     id: opts.id ?? `T${opts.seed.toString(36)}`,
     seed: opts.seed,
     mode: option.id,
+    ...(opts.form ? { form: opts.form.id } : {}),
     timing: t.timing,
     totalSeconds: t.timing === 'total' && factor !== null && t.minutes ? Math.round(t.minutes * 60 * factor) : null,
     sections,
@@ -122,10 +130,10 @@ export function buildExam(items: BankItem[], opts: { seed: number; mode: string;
 }
 
 /** The test's size and time for the intro screen: questions in all, and minutes for a time option (null = no clock). */
-export function examSize(mode: string): { questions: number; minutes: number | null } {
+export function examSize(mode: string, form?: BankForm): { questions: number; minutes: number | null } {
   const t = config.fullTest;
   const option = t.timeOptions.find((o) => o.id === mode) ?? t.timeOptions[0];
-  const questions = t.sections.reduce((a, s) => a + s.questions, 0);
+  const questions = t.sections.reduce((a, s) => a + (form?.[s.section]?.length ?? s.questions), 0);
   if (option.factor === null) return { questions, minutes: null };
   const base = t.timing === 'total' ? t.minutes || 0 : t.sections.reduce((a, s) => a + (s.minutes || 0), 0);
   return { questions, minutes: Math.round(base * option.factor) };

@@ -149,6 +149,17 @@ The question types your exam uses. At least one. The allowed values are:
 formats: [mc]                       # an exam that is all multiple choice
 ```
 
+### choiceLetters (optional)
+
+The letters on answer choices. The default is one set, `[ABCDEF]`. With several sets, they take turns by the question's
+place in its lesson round or test section: the 1st question uses the first set, the 2nd the second, and so on. A question
+with n choices uses the first n letters of its set. Every set needs at least as many letters as the pack's longest
+choice list.
+
+```yaml
+choiceLetters: [ABCDE, JKLMN]       # A–D or A–E on odd questions, J–M or J–N on even ones (Iowa / TACHS style)
+```
+
 **The validator rejects any question in `questions/` whose type is not listed here.** An ISEE pack lists only `mc`. If you later write a `typed` question for it, validation fails until you add `typed` to this list too. This keeps a pack honest about how the real exam looks. The check covers the files in `questions/`. It does not cover teaching steps in `curriculum.yaml` or `teach/` files, which may use any type.
 
 ### practice
@@ -186,6 +197,8 @@ The timed practice test. This block is required.
 | `sections` | yes, at least 1 | | The test's sections (below). |
 | `timeOptions` | no | one option, `standard`, factor 1 | The clock choices (below). |
 | `rules` | no | none | Short lines shown before the test starts. |
+| `forms` | no | none | Fixed forms (below): a map, or the path of a YAML or JSON file in the pack that holds it. |
+| `mix` | no | `true` | With `forms`: also offer a new test drawn from the pack. |
 
 Each entry in `fullTest.sections`:
 
@@ -235,6 +248,22 @@ A per-section version, where each section has its own clock:
       questions: 10
       skills: { m.ratio: 3, m.percent: 2, m.equation: 3, m.geometry: 2 }
 ```
+
+**Fixed forms** are whole tests you put together yourself. Each form names, for every test section, the question ids
+in the order they are asked. The start screen then lists the forms ("Form 1", "Form 2", … in the order you wrote them)
+and, unless `mix: false`, a new mix. The first form the student has not taken is picked. A finished test keeps its form id.
+A form's section may ask more or fewer questions than `questions`; the clock stays the section's `minutes`.
+
+```yaml
+  forms: forms.json                 # or the map itself, as below
+  forms:
+    form-a:
+      ela: [e-001, e-002, e-007]
+      math: [m-004, m-001]
+```
+
+The validator checks that every form covers each test section, that each id is a scored question of that section, and
+that no question is in one form twice. The forms travel with the questions, not with the first screen.
 
 The validator also checks that the pack has enough scored questions to build the test (section 5 explains what "scored" means). If the test asks for 57 math questions and the pack has 40, validation fails. The same check runs for each skill in a blueprint.
 
@@ -659,7 +688,7 @@ All values are strings. Quote numbers.
   prompt: "What is the value of x<sup>2</sup> when x = 3?"
 ```
 
-**`figure`** points to an SVG file. It follows the same safety rules as the logo (no scripts, no event handlers). Draw it to fit about 300 pixels wide.
+**`figure`** points to an SVG file. It follows the same safety rules as the logo (no scripts, no event handlers). Draw it to fit about 300 pixels wide. Ids inside a figure (a fill pattern, say) are renamed per figure when the pack is built, so two figures on one screen that both define `id="stripes"` each keep their own.
 
 ```yaml
   figure: figures/triangle.svg
@@ -694,6 +723,10 @@ One right answer out of 2 to 6 choices.
 
 - `choices`: 2 to 6 items. The right answer is any position. Do not always put it in B or C.
 - `answer`: a letter A to F. It must be one of the choices (with 3 choices, only A, B or C).
+- `choiceFigures` (optional): one SVG file per choice, in the same order, for questions whose choices are pictures
+  (figure matrices, paper folding). The list must be exactly as long as `choices`. Each file follows the figure rules.
+  The choice's text stays and is read out as the picture's description, so write it as alt text ("a white pentagon").
+  Picture choices sit as tiles: three in a row on a phone, all in one row on a wider screen.
 - `whyWrong` (optional): one line per choice, in the same order. **Put `null` at the right answer's line.** The list must be exactly as long as `choices`. If the right answer's line is not `null`, or the count is off, the validator says so. The student sees the line for the choice they picked, after a wrong answer. Writing a `whyWrong` for every mc question is the best thing you can do for learning.
 
 ### multi: choose all that apply
@@ -999,7 +1032,8 @@ source: Written for this pack.
 | `title` | no | Shown above the text. |
 | `genre` | no | Free text, such as `literary`, `informational`, `poem`, `argument`. |
 | `intro` | no | A line before the text. |
-| `paragraphs` | yes, at least 1 | The text, one entry per paragraph. |
+| `paragraphs` | yes, at least 1 | The text, one entry per paragraph. `<u>…</u>` underlines words, such as the part a question asks about. No other tag is allowed. |
+| `numbered` | no | `false` hides the paragraph numbers, for text that numbers its own sentences ("(1) … (2) …"). Default `true`. |
 | `source` | no | A credit line. Write `Written for this pack.` for your own text. |
 
 A passage file may hold one passage (as above) or a list of passages. Each passage must have a unique id. A question that points to a passage that does not exist is an error. A passage that no question uses is a warning.
