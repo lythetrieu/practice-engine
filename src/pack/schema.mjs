@@ -74,7 +74,7 @@ export const configSchema = z.object({
   // with no email sent at all (for a site without a working mail sender); a forgotten password is reset by an admin.
   accounts: z.object({
     parentSignIn: z.enum(['code', 'password']).default('code'),
-  }).strict().default({}),
+  }).strict().default({ parentSignIn: 'code' }),
   sections: z.array(section).min(1),
   formats: z.array(z.enum(FORMATS)).min(1),
   // The letters on answer choices. One set: every question uses it. Several sets: they take turns by the question's
