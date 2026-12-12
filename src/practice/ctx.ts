@@ -16,6 +16,9 @@ export interface Me {
   role: 'student' | 'parent' | null;
   name: string | null;
   grade: number | null;
+  /** Student only: their child id, as /api/me/ gave it when this tab started. Sync sends it, so a tab left open
+      after another child signs in on this browser can't save into that child's account. */
+  id?: string | null;
   /** Parent only: the children the parent can switch between here ([] = none yet), or null (not a parent,
       or the profile switcher is not available). */
   kids?: Kid[] | null;

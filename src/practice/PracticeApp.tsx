@@ -114,7 +114,9 @@ export default function PracticeApp() {
 
   // Pro: progress follows the child to every device (cloud.ts, /api/me/app-progress). The signed-in student, or
   // the child a parent picked here; a guest or a parent just looking around stays on this browser only.
-  const cloudWho: CloudWho | null = me.role === 'student' ? { child: null } : me.role === 'parent' && me.as ? { child: me.as } : null;
+  // A student's own child id goes along too (not just the cookie): a tab left open after another child signed in on
+  // this browser then gets a 401 and stops, instead of saving the first child's progress into the second's account.
+  const cloudWho: CloudWho | null = me.role === 'student' ? (me.id ? { child: me.id } : null) : me.role === 'parent' && me.as ? { child: me.as } : null;
   const cloudKey = cloudWho ? cloudWho.child || 'student' : '';
   // Every signed-in learner's answers go to the question report (answerlog.ts, /admin/insights/): ids and right/wrong only.
   useEffect(() => { setAnswerWho(cloudWho); }, [cloudKey]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -262,7 +264,7 @@ export default function PracticeApp() {
       meOpen.current = false;
       meFails.current = 0;
       setPipEnabled(d.pip === true);
-      if (d.signedIn && d.role === 'student' && d.child) { setMe({ role: 'student', name: d.child.nickname || null, grade: d.child.grade ?? null, pro: d.plan?.pro === true, proUntil: typeof d.plan?.until === 'string' ? d.plan.until : null, username: typeof d.child.username === 'string' ? d.child.username : null }); release(); return; }
+      if (d.signedIn && d.role === 'student' && d.child) { setMe({ role: 'student', id: typeof d.child.id === 'string' ? d.child.id : null, name: d.child.nickname || null, grade: d.child.grade ?? null, pro: d.plan?.pro === true, proUntil: typeof d.plan?.until === 'string' ? d.plan.until : null, username: typeof d.child.username === 'string' ? d.child.username : null }); release(); return; }
       // Signed out, or a parent: the student hint is stale (session ended), so stop greeting by it and forget
       // it, as /account/ does; signed out, the parent hint is stale too (as My Progress does).
       try { const h = readHint(); if (h === 'student' || (h === 'parent' && !d.signedIn)) localStorage.removeItem(WHO_KEY); } catch (e) { /* ignore */ }
