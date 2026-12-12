@@ -437,6 +437,27 @@ site:
   noindex: false        # true: every page says noindex (a preview address before the real domain)
 ```
 
+### accounts (optional)
+
+How parents sign in. Children always use the username and password their parent makes.
+
+```yaml
+accounts:
+  parentSignIn: code    # code (default) | password
+```
+
+- `code`: the parent types their email and gets a 6-digit code by email. No password. Needs a working mail sender
+  (the EMAIL binding and MAIL_FROM in wrangler.jsonc).
+- `password`: email and password, and no email is ever sent. For a site that has no mail sender yet, such as a
+  workers.dev preview. Run the migrations (`0004_parent_password.sql` adds the columns). What it does not do:
+  - The email address is not proven. Anyone can type any address.
+  - A forgotten password has no self-service reset. An admin makes a new one under /admin/ ("Reset a parent's
+    password"), after checking the request comes from the account's own email.
+  - An admin address (ADMIN_EMAILS) can only sign up through a one-time invitation link, so nobody else can take
+    the admin area by signing up first: `npm run admin:claim -- you@example.com` prints it (`--local` for
+    `npm run dev`). It works once, for 7 days.
+  Switch back to `code` once mail works: existing parents can then sign in with a code as well.
+
 ---
 
 ## 3. skills.yaml
