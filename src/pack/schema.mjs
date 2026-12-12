@@ -24,7 +24,12 @@ const section = z.object({
   name: text,
   short: text.optional(),
   description: z.string().optional(),
+  // a guide page about this section (pages/*.md path, e.g. /reading/): the home page's section card links to it
+  page: z.string().regex(/^\/([a-z0-9-]+\/)+$/, 'page: a guide page path like /reading/').optional(),
 }).strict();
+
+// small line icons the home page can put on a feature card
+export const ICONS = ['clock', 'forms', 'book', 'chart', 'target', 'parent', 'spark', 'shield', 'review', 'path'];
 
 const sectionScale = z.union([
   // percent right 0..100 maps in a straight line to min..max
@@ -119,7 +124,13 @@ export const configSchema = z.object({
     description: text,
     heroTitle: text,
     heroText: text,
-    features: z.array(z.object({ title: text, text }).strict()).default([]),
+    features: z.array(z.object({ title: text, text, icon: z.enum(ICONS).optional() }).strict()).default([]),
+    // the home page's call-to-action button
+    ctaLabel: text.default('Start practicing'),
+    // "How it works": 2 to 4 short steps
+    steps: z.array(z.object({ title: text, text }).strict()).max(4).default([]),
+    // a multiple-choice question id from the bank, drawn in the home page's product preview
+    showcase: id.optional(),
     faq: z.array(z.object({ q: text, a: text }).strict()).default([]),
     disclaimer: z.string().default(''),
     // true: every site page says noindex (a preview address, before the real domain is live)

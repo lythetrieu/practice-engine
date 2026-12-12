@@ -306,6 +306,15 @@ export function loadPack(dir) {
   for (const p of Object.values(passages)) if (!steps.some((x) => x.pid === p.id)) warn(p.file, p.id, 'no question uses this passage');
 
   const pages = loadPages(dir, { err, warn, check });
+  const pagePaths = new Set(pages.map((p) => p.path));
+  config.sections.forEach((s, i) => { if (s.page && !pagePaths.has(s.page)) err('pack.yaml', `sections › ${s.id} › page`, `"${s.page}" is not a page in pages/`); });
+  let showcase;
+  if (config.site.showcase) {
+    const it = steps.find((x) => x.id === config.site.showcase);
+    if (!it) err('pack.yaml', 'site › showcase', `no question "${config.site.showcase}"`);
+    else if (it.step.kind !== 'mc') err('pack.yaml', 'site › showcase', `question "${it.id}" is not multiple choice`);
+    else showcase = { section: it.section, step: it.step };
+  }
 
   if (errors.length) return { ok: false, errors, warnings };
   const pack = {
@@ -316,6 +325,7 @@ export function loadPack(dir) {
     skills,
     worlds,
     counts: count,
+    ...(showcase ? { showcase } : {}),
   };
   const bank = {
     version: hash(JSON.stringify([steps, passages, teach, forms ?? null])),

@@ -1,114 +1,196 @@
 ---
 import Site from '../layouts/Site.astro';
-import { config, pack, sectionShort } from '../pack';
+import { config, pack, sectionName, sectionShort } from '../pack';
 import pages from 'virtual:pack-pages';
+import { letterOf } from '../practice/letters';
+import '../styles/home.css';
 
-// The home page, built only from the pack: config.site (title, description, hero, features, FAQ, disclaimer), plus an
-// "About the test" block worked out from config.sections, config.fullTest and config.testDates.
+// The home page, built only from the pack (layout and rules: DESIGN.md). Hero with one call to action and a preview of
+// the practice screen, the pack's numbers, how it works, features, what is inside each section, test dates, guides,
+// FAQ and a closing call to action.
 const { site, fullTest: ft, sections } = config;
 const NEXT = '/account/?next=app';
 
 const fts = new Map(ft.sections.map((s) => [s.section, s]));
-const totalQuestions = ft.sections.reduce((n, s) => n + s.questions, 0);
 const perSection = ft.timing === 'per-section';
+const totalQuestions = ft.sections.reduce((n, s) => n + s.questions, 0);
 const totalMinutes = perSection ? ft.sections.reduce((n, s) => n + (s.minutes ?? 0), 0) : (ft.minutes ?? 0);
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const plural = (n: number, w: string) => `${n.toLocaleString('en-US')} ${w}${n === 1 ? '' : 's'}`;
 const lessons = pack.worlds.reduce((n, w) => n + w.lessons.length, 0);
-// The guide pages that asked for a place here (front matter `home:`), in that order.
-const guides = pages.filter((g) => g.meta.home).sort((a, b) => (a.meta.home ?? 0) - (b.meta.home ?? 0));
+const bankSize = Object.values(pack.counts).reduce((n, c) => n + c, 0);
+const forms = ft.forms?.length ?? 0;
 
-// Test dates still ahead (the page is built once; a small script below hides a date once it has passed).
+const numbers = [
+  { n: bankSize, label: 'practice questions' },
+  { n: forms || 1, label: forms ? 'full practice tests' : 'full practice test' },
+  { n: sections.length, label: 'test sections' },
+  { n: lessons, label: 'short lessons' },
+].filter((x) => x.n > 0);
+
+// Test dates still ahead (a small script below hides a date once it has passed).
 const todayIso = new Date().toISOString().slice(0, 10);
 const dates = config.testDates.filter((d) => d.date >= todayIso);
+
+// Guide pages that asked for a place here (front matter `home:`), in that order.
+const guides = pages.filter((g) => g.meta.home).sort((a, b) => (a.meta.home ?? 0) - (b.meta.home ?? 0));
+
+// The product preview: one real question from the bank, drawn like the practice screen.
+const sc = pack.showcase;
+const clean = (t: string) => t.replace(/\[\/?u\]/g, '').replace(/<(?!\/?(b|i|u|em|strong|sub|sup)\b)[^>]*>/g, '');
+const scSection = sc ? fts.get(sc.section) : undefined;
+const svgOf = (s: string) => s.replace(/<\?xml[^>]*\?>/g, '').trim();
 
 const faqLd = site.faq.length ? {
   '@type': 'FAQPage',
   mainEntity: site.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 } : undefined;
+
+const ICON: Record<string, string> = {
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
+  forms: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 7h7"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  parent: '<circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 20c0-2.5 1-4.5 3.5-4.5S22 17.5 22 20"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+  shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  review: '<path d="M4 4v6h6"/><path d="M20 12a8 8 0 1 1-2.3-5.7L20 9"/>',
+  path: '<circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M7 19h6a4 4 0 0 0 0-8h-2a4 4 0 0 1 0-8h6"/>',
+};
+const DEFAULT_ICONS = ['forms', 'clock', 'chart', 'parent', 'review', 'target'];
+const icon = (name: string | undefined, i: number) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name ?? DEFAULT_ICONS[i % DEFAULT_ICONS.length]]}</svg>`;
 ---
 <Site title={site.title} description={site.description} path="/" page={false} schema={faqLd}>
-  <section class="hero">
-    <div class="wrap grid">
-      <div>
-        <p class="eyebrow">{config.exam} practice</p>
+  <section class="h-hero">
+    <div class="wrap h-hero-grid">
+      <div class="h-copy">
+        <p class="h-pill"><span></span>{config.exam} practice · {plural(sections.length, 'section')}</p>
         <h1>{site.heroTitle}</h1>
-        <p class="lede">{site.heroText}</p>
-        <div class="row">
-          <a class="btn primary" href={NEXT}>Start practicing</a>
-          <a class="alt" href="/student/">I have a student login</a>
+        <p class="h-lede">{site.heroText}</p>
+        <div class="h-actions">
+          <a class="btn primary h-go" href={NEXT}>{site.ctaLabel}</a>
+          <a class="h-quiet" href="/student/">I have a student login →</a>
         </div>
-        <p class="note">A parent makes the account and adds each child. A child signs in with the username and password the parent makes.</p>
+        <ul class="h-ticks">
+          <li>Free to start</li>
+          {forms > 0 && <li>{plural(forms, 'full practice test')}</li>}
+          <li>Parent report included</li>
+        </ul>
       </div>
-      <div class="today" aria-hidden="true">
-        <div class="head">
-          <Fragment set:html={pack.logo.replace(/<\?xml[^>]*\?>/g, '').trim()} />
-          <div><b>{config.name}</b><span>Daily goal: {plural(config.practice.dailyGoal, 'question')}</span></div>
+
+      <figure class="h-shot">
+        <div class="h-glow" aria-hidden="true"></div>
+        <div class="h-window">
+          <div class="h-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{config.name}</span></div>
+          {sc ? (
+            <div class="h-screen">
+              <div class="h-top">
+                <span class="h-chip">{sectionName(sc.section)}</span>
+                <span class="h-count">Question 1{scSection ? ` of ${scSection.questions}` : ''}</span>
+                {perSection && scSection?.minutes != null && <span class="h-timer">{String(scSection.minutes).padStart(2, '0')}:00</span>}
+              </div>
+              <div class="h-bar"><span></span></div>
+              <p class="h-q" set:html={clean(sc.step.prompt)} />
+              {sc.step.fig && <div class="h-fig" set:html={svgOf(sc.step.fig)} />}
+              <div class={`h-opts ${sc.step.optFigs ? 'figs' : ''}`}>
+                {sc.step.opts.map((o, k) => (
+                  <div class={`h-opt ${k === sc.step.ans ? 'on' : ''}`}>
+                    <b>{letterOf(k, 0)}</b>
+                    {sc.step.optFigs ? <span class="h-optfig" role="img" aria-label={o} set:html={svgOf(sc.step.optFigs[k])} /> : <span set:html={clean(o)} />}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div class="h-screen h-fallback">
+              <Fragment set:html={pack.logo.replace(/<\?xml[^>]*\?>/g, '').trim()} />
+              <div class="h-chips">{sections.map((s) => <span class="h-chip">{sectionShort(s.id)}</span>)}</div>
+            </div>
+          )}
         </div>
-        <div class="path"><i class="done">1</i><s></s><i class="done">2</i><s></s><i class="now">3</i><s></s><i>4</i><s></s><i>5</i></div>
-        <div class="chips">{sections.map((s) => <span class="chip">{sectionShort(s.id)}</span>)}</div>
-      </div>
+        {sc && <figcaption class="h-caption">A question from the app's {sectionName(sc.section)} practice, with the right answer marked.</figcaption>}
+      </figure>
     </div>
   </section>
 
-  {site.features.length > 0 && (
-    <section class="band">
+  <section class="h-numbers" aria-label="What the app holds">
+    <div class="wrap">
+      <ul>{numbers.map((x) => <li><b>{x.n.toLocaleString('en-US')}</b><span>{x.label}</span></li>)}</ul>
+    </div>
+  </section>
+
+  {site.steps.length > 0 && (
+    <section class="h-band">
       <div class="wrap">
-        <h2>How it works</h2>
-        <div class="features">
+        <p class="h-kicker">How it works</p>
+        <h2>From the first lesson to a full timed test</h2>
+        <ol class="h-steps">
+          {site.steps.map((s, i) => <li><span class="h-num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {site.features.length > 0 && (
+    <section class="h-band h-soft">
+      <div class="wrap">
+        <p class="h-kicker">Features</p>
+        <h2>Everything for practice, in one app</h2>
+        <div class="h-grid">
           {site.features.map((f, i) => (
-            <div class="card"><span class="n">{i + 1}</span><h3>{f.title}</h3><p>{f.text}</p></div>
+            <div class="h-card"><span class="h-ico" set:html={icon(f.icon, i)} /><h3>{f.title}</h3><p>{f.text}</p></div>
           ))}
         </div>
       </div>
     </section>
   )}
 
-  <section class="band">
-    <div class="wrap about">
-      <h2>About the {config.exam}</h2>
-      {config.examFull && <p class="lede" style="margin:0">{config.examFull}</p>}
-      <div class="sections">
+  <section class="h-band" id="inside">
+    <div class="wrap">
+      <p class="h-kicker">What's inside</p>
+      <h2>Every section of the {config.exam}</h2>
+      {config.examFull && <p class="h-sub">{config.examFull}</p>}
+      <div class="h-secs">
         {sections.map((s) => {
           const t = fts.get(s.id);
+          const n = pack.counts[s.id] ?? 0;
           return (
-            <div class="card sec">
-              <h3>{s.name}</h3>
+            <div class="h-sec">
+              <h3>{s.page ? <a href={s.page}>{s.name}</a> : s.name}</h3>
               {s.description && <p>{s.description}</p>}
-              {t && (
-                <div class="facts">
-                  <span>{t.questions}<small>questions</small></span>
-                  {perSection && t.minutes != null && <span>{t.minutes}<small>minutes</small></span>}
-                </div>
-              )}
+              <dl>
+                {t && <div><dt>Practice test</dt><dd>{t.questions} questions{perSection && t.minutes != null ? ` · ${t.minutes} min` : ''}</dd></div>}
+                {n > 0 && <div><dt>In the app</dt><dd>{n.toLocaleString('en-US')} questions</dd></div>}
+              </dl>
             </div>
           );
         })}
       </div>
       {totalQuestions > 0 && (
-        <div class="sum">
-          <p><b>{ft.title}.</b> {plural(totalQuestions, 'question')}{totalMinutes > 0 ? <> in {plural(totalMinutes, 'minute')}</> : null}, {perSection ? 'with a separate clock for each section' : 'with one clock for the whole test'}.{' '}
-            {ft.sectionOrder === 'choose' ? 'You choose which section to start with.' : 'The sections come in a fixed order.'}</p>
-          <p class="note" style="margin:.3rem 0 0">Every level and practice test in the app follows these rules. {lessons > 0 ? `This pack has ${plural(lessons, 'level')} of practice.` : ''}</p>
-        </div>
+        <p class="h-sum"><b>{ft.title}:</b> {plural(totalQuestions, 'question')}{totalMinutes > 0 ? <> in {plural(totalMinutes, 'minute')}</> : null}, {perSection ? 'with a separate clock for each section' : 'with one clock for the whole test'}.{' '}
+          {ft.sectionOrder === 'choose' ? 'You choose which section to start with.' : 'The sections come in a fixed order.'}</p>
       )}
       {dates.length > 0 && (
-        <div id="dates">
-          <h3 style="margin:.4rem 0 0">Test dates</h3>
-          <ul class="dates">
-            {dates.map((d) => <li data-date={d.date}><b>{d.label}</b>{d.who && <span>{d.who}</span>}</li>)}
-          </ul>
+        <div id="dates" class="h-dates">
+          <h3>Test dates</h3>
+          <ul class="dates">{dates.map((d) => <li data-date={d.date}><b>{d.label}</b>{d.who && <span>{d.who}</span>}</li>)}</ul>
         </div>
       )}
     </div>
   </section>
 
   {guides.length > 0 && (
-    <section class="band">
+    <section class="h-band h-soft">
       <div class="wrap">
+        <p class="h-kicker">Guides</p>
         <h2>{config.exam} guides</h2>
-        <div class="features guides">
+        <div class="h-guides">
           {guides.map((g) => (
-            <a class="card" href={g.path}><h3>{g.meta.h1}</h3><p>{g.meta.description}</p></a>
+            <a class="h-guide" href={g.path}>
+              {g.meta.eyebrow && <span class="h-tag">{g.meta.eyebrow}</span>}
+              <h3>{g.meta.h1}</h3>
+              <p>{g.meta.description}</p>
+            </a>
           ))}
         </div>
       </div>
@@ -116,32 +198,28 @@ const faqLd = site.faq.length ? {
   )}
 
   {site.faq.length > 0 && (
-    <section class="band faq">
-      <div class="wrap">
-        <h2>Questions</h2>
-        {site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    <section class="h-band">
+      <div class="wrap h-faq">
+        <div>
+          <p class="h-kicker">FAQ</p>
+          <h2>Questions parents ask</h2>
+        </div>
+        <div>{site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
       </div>
     </section>
   )}
 
-  <section class="band">
+  <section class="h-band">
     <div class="wrap">
-      <div class="cta">
+      <div class="h-final">
         <h2>{config.tagline}</h2>
-        <p>Make a parent account, add your child, and start with a short level today.</p>
-        <div class="row" style="justify-content:center">
-          <a class="btn primary" href={NEXT}>Start practicing</a>
-          <a class="alt" href="/student/">I have a student login</a>
-        </div>
+        <p>Make a parent account, add your child, and start with a short lesson today.</p>
+        <a class="btn h-go-light" href={NEXT}>{site.ctaLabel}</a>
       </div>
-      <p class="note" style="margin-top:18px">{site.disclaimer}</p>
+      {site.disclaimer && <p class="note h-disc">{site.disclaimer}</p>}
     </div>
   </section>
 </Site>
-<style>
-  .guides a.card { color: inherit; text-decoration: none; display: block; }
-  .guides a.card:hover h3 { text-decoration: underline; }
-</style>
 <script is:inline>
   // Hides a test date once it has passed (the page is built once, the visitor may come later).
   (function () {

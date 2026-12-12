@@ -2,7 +2,7 @@
 // `virtual:pack` and `virtual:pack-bank`). The pack's own file format is in src/pack/schema.mjs.
 import type { Step, LearnStep } from '../practice/levels/types';
 
-export interface PackSection { id: string; name: string; short?: string; description?: string }
+export interface PackSection { id: string; name: string; short?: string; description?: string; page?: string }
 export type SectionScale = { type: 'linear'; min: number; max: number } | { type: 'table'; table: [number, number][] };
 export interface PackConfig {
   id: string; name: string; exam: string; examFull?: string; tagline: string;
@@ -30,7 +30,7 @@ export interface PackConfig {
   };
   tips: Record<string, string[]>;
   testDates: { date: string; label: string; who?: string; grades?: number[] }[];
-  site: { url?: string; title: string; description: string; heroTitle: string; heroText: string; features: { title: string; text: string }[]; faq: { q: string; a: string }[]; disclaimer: string; noindex: boolean };
+  site: { url?: string; title: string; description: string; heroTitle: string; heroText: string; features: { title: string; text: string; icon?: string }[]; faq: { q: string; a: string }[]; disclaimer: string; noindex: boolean; ctaLabel: string; steps: { title: string; text: string }[]; showcase?: string };
 }
 export interface PackLesson { id: string; section: string; world: number; level: number; title: string; skills: string[]; icon?: string }
 export interface PackWorld { section: string; n: number; name: string; unit: string; lessons: PackLesson[] }
@@ -44,6 +44,8 @@ export interface Pack {
   worlds: PackWorld[];
   /** Scored questions per section. */
   counts: Record<string, number>;
+  /** The home page's product preview: one multiple-choice question from the bank (pack.yaml site.showcase). */
+  showcase?: { section: string; step: import('../practice/levels/types').McStep };
 }
 
 /** A question of the pack, compiled to the step the engine plays. */
