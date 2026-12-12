@@ -54,3 +54,14 @@ test('parent passwords: sign up, sign in, wrong password, confirm-it’s-you, co
   r = await a('/api/me/', null, 'GET');
   assert.notEqual(r.body.role, 'parent');
 });
+
+// An admin email (E2E_ADMIN, one of the site's ADMIN_EMAILS) can't sign up without its invitation link. Waits a minute
+// first: the test above spends the per-IP sign-in limit (AUTH_RL, 10 a minute).
+test('parent passwords: an admin email needs its invitation link', { skip: !(BASE && process.env.E2E_ADMIN) && 'set E2E_BASE and E2E_ADMIN to run' }, async () => {
+  await new Promise((r) => setTimeout(r, 61_000));
+  const password = 'maple-river-cloud-42';
+  let r = await client()('/api/auth/password/', { step: 'signup', email: process.env.E2E_ADMIN, password, parent: true });
+  assert.equal(r.status, 403, JSON.stringify(r.body));
+  r = await client()('/api/auth/password/', { step: 'signup', email: process.env.E2E_ADMIN, password, parent: true, claim: 'x'.repeat(32) });
+  assert.equal(r.status, 403, JSON.stringify(r.body));
+});

@@ -8,9 +8,14 @@
    - The parent confirms they are a parent or guardian, 18 or older, when they make the account (no pending step).
    - "Confirm it's you" before an account change (auth.ts REAUTH_MINUTES) takes the password again (reauth.ts).
    - A forgotten password: an admin sets a new one (POST /api/admin/parent-password/). There is no self-service
-     reset, because that needs email. */
+     reset, because that needs email.
+   - Admin emails (ADMIN_EMAILS): the email is not proven, so the first person to sign up with an admin's address
+     would get the admin area. An admin email signs up only with a one-time claim link the owner makes with
+     `npm run admin:claim -- <email>` (scripts/admin-claim.mjs): its SHA-256 sits in meta under
+     admin_claim:<email> with an expiry, and sign-up deletes it. */
 import { config } from '../../pack';
-import { clearCookie, randomToken, startSession, STUDENT_COOKIE } from './auth';
+import { clearCookie, randomToken, sha256, startSession, STUDENT_COOKIE } from './auth';
+import { isAdminEmail } from './admin';
 import { now, type D1Database } from './env';
 import { HttpError } from './http';
 import { hashSecret, needsRehash, verifySecret } from './password';
@@ -74,12 +79,26 @@ async function check(D: D1Database, row: Row | null, password: string): Promise<
 }
 
 /** Makes a parent account with a password and signs it in. The parent has confirmed they are a parent or guardian. */
-export async function passwordSignUp(D: D1Database, request: Request, email: string, passwordIn: unknown, parent: unknown): Promise<string[]> {
+export async function passwordSignUp(D: D1Database, request: Request, email: string, passwordIn: unknown, parent: unknown, claim?: unknown): Promise<string[]> {
   if (parent !== true) throw new HttpError(400, 'Please confirm that you are a parent or guardian, 18 or older.');
   const password = checkNewPassword(passwordIn);
   const id = randomToken(16), at = now(), hash = await hashSecret(password);
-  const made = await D.prepare('INSERT INTO users (id, email, consent_at, created_at, seen_at, password_hash) VALUES (?1, ?2, ?3, ?3, ?3, ?4) ON CONFLICT(email) DO NOTHING')
-    .bind(id, email, at, hash).run();
+  const insert = D.prepare('INSERT INTO users (id, email, consent_at, created_at, seen_at, password_hash) VALUES (?1, ?2, ?3, ?3, ?3, ?4) ON CONFLICT(email) DO NOTHING')
+    .bind(id, email, at, hash);
+  let made;
+  if (isAdminEmail(email)) {
+    // The claim is spent in the same batch as the insert: the DELETE only matches an unexpired claim with this hash.
+    const key = `admin_claim:${email}`, token = typeof claim === 'string' && /^[A-Za-z0-9_-]{20,100}$/.test(claim) ? claim : '';
+    const [spent, ins] = await D.batch([
+      D.prepare("DELETE FROM meta WHERE key = ?1 AND substr(value, 1, 64) = ?2 AND substr(value, 66) > ?3").bind(key, await sha256(token || randomToken()), at),
+      insert,
+    ]);
+    if (!spent.meta.changes) {
+      if (ins.meta.changes) await D.prepare('DELETE FROM users WHERE id = ?1').bind(id).run();
+      throw new HttpError(403, 'This email needs an invitation link from the site owner to sign up.');
+    }
+    made = ins;
+  } else made = await insert.run();
   if (!made.meta.changes) throw new HttpError(409, 'There is already an account for this email. Sign in instead.');
   return [await startSession(D, request, id), clearCookie(STUDENT_COOKIE)];
 }

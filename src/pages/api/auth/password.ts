@@ -9,7 +9,8 @@ export const prerender = false;
 
 /**
  * Parent sign-in with an email and a password (only when pack.yaml accounts.parentSignIn is "password"; otherwise 404).
- * - {step: "signup", email, password, parent: true}: makes the account and signs it in.
+ * - {step: "signup", email, password, parent: true, claim?}: makes the account and signs it in. An admin email needs
+ *   the one-time claim from its invitation link (parentPassword.ts).
  * - {step: "signin", email, password}: signs in (10 wrong passwords in a row lock the account for 15 minutes).
  * Same per-IP limit (AUTH_RL) and bot check as the email-code sign-in.
  */
@@ -18,7 +19,7 @@ export const POST = postRoute(async ({ request, body, url }) => {
   const D = db(), email = normEmail(body.email);
   await requireHuman(request, 'signin', null);
   if (body.step === 'signup') {
-    const cookies = await passwordSignUp(D, request, email, body.password, body.parent);
+    const cookies = await passwordSignUp(D, request, email, body.password, body.parent, body.claim);
     // A welcome note only if a mail sender works; the account does not depend on it.
     await sendWelcome(email, url.origin).catch(() => {});
     return withCookies({ ok: true }, cookies);

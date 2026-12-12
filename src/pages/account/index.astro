@@ -481,13 +481,17 @@ const help = config.legal?.contactEmail;
     if (!r.ok) { say(r.error, true); return; }
     $('#pi-pass').value = ''; say(''); load();
   };
+  // An admin's invitation link (scripts/admin-claim.mjs): /account/?claim=…&email=… opens "Create account" for that email.
+  const CLAIM = PW ? q.get('claim') : null;
+  if (CLAIM) { pwView('up'); $('#pu-email').value = q.get('email') || ''; }
   $('#f-pw-up').onsubmit = async (e: Event) => {
     e.preventDefault();
     if (!$('#pu-parent').checked) { say('Please confirm that you are a parent or guardian, 18 or older.', true); return; }
     const btn = $('#f-pw-up button[type=submit]'); btn.disabled = true; say('Creating your account…');
-    const r = await postChecked('/api/auth/password/', { step: 'signup', email: $('#pu-email').value.trim(), password: $('#pu-pass').value, parent: true }, 'signin'); btn.disabled = false;
+    const r = await postChecked('/api/auth/password/', { step: 'signup', email: $('#pu-email').value.trim(), password: $('#pu-pass').value, parent: true, claim: CLAIM || undefined }, 'signin'); btn.disabled = false;
     if (!r.ok) { say(r.error, true); return; }
-    $('#pu-pass').value = ''; say('Your account is ready. Add your first child below.'); load();
+    $('#pu-pass').value = ''; if (CLAIM) history.replaceState(null, '', '/account/');
+    say('Your account is ready. Add your first child below.'); load();
   };
   $('#f-student').onsubmit = async (e: Event) => {
     e.preventDefault(); const btn = $('#f-student button'); btn.disabled = true; say('Signing in…');
