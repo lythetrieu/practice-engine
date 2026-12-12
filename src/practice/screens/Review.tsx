@@ -1,13 +1,12 @@
 // Review tab (mockup project/Review.dc.html): "Mistakes to redo" card, then one row per world ("skill")
 // with levels finished out of 5. Tap a row for a sheet with the next level to practice.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { needParts, ALL_PARTS } from '../appBank';
 import './Review.css';
 import { useApp } from '../ctx';
-import { Sheet } from '../ui';
+import { Sheet, useOnInView } from '../ui';
 import { skills, lessonState, hasQuestions, dueMistakes, laterMistakes, resumable, REVIEW_ROUND, type Mistake } from '../store';
 import { LESSONS, SUBJECT_NAME, SUBJECTS, parseStopId, type Subject, type Lesson } from '../curriculum';
-import { rawBank } from '../levels/index';
 import { sectionShort } from '../../pack';
 
 const ARROW = 'M5 12h14M13 6l6 6-6 6';
@@ -29,8 +28,9 @@ function mistakeGroups(list: Mistake[]) {
       const at = parseStopId(id);
       const check = at && at.rest === 'check' ? at : null;
       const test = id.startsWith('test-');   // missed in a full test (exam/results.ts addTest)
-      const sec = lesson?.subject ?? at?.subject ?? (test ? rawBank().items.find((x) => list.some((m) => m.lessonId === id && m.qid === x.id))?.section : undefined);
-      const subject = sec ? sectionShort(sec) : '';
+      // A full test covers every section, so it gets "Test", not the section of its first missed question.
+      const sec = lesson?.subject ?? at?.subject;
+      const subject = test ? 'Test' : sec ? sectionShort(sec) : '';
       const name = lesson ? lesson.title : check ? `Unit check · World ${check.world}` : test ? 'Full practice test' : 'Mixed questions';
       return { id, subject, name, count };
     })
@@ -62,6 +62,8 @@ export default function Review() {
   // missed questions come from every part of the bank (appBank.ts); ask for the ones not here yet
   useEffect(() => { void needParts(ALL_PARTS); }, []);
   const [subject, setSubject] = useState<Subject>(p.subject);
+  const toggleRef = useRef<HTMLDivElement>(null);
+  useOnInView(toggleRef, subject);
   const [open, setOpen] = useState<number | null>(null);
 
   // Due today vs coming back later: a missed question leaves Review only after it is answered right on
@@ -165,7 +167,7 @@ export default function Review() {
       <section aria-labelledby="rv-skills" className="rv-skills">
         <div className="rv-skills-top">
           <h2 id="rv-skills" className="rv-h2">Skills</h2>
-          <div className="rv-toggle" role="group" aria-label="Subject">
+          <div className="rv-toggle" role="group" aria-label="Subject" ref={toggleRef}>
             {SUBJECTS.map((s) => (
               <button key={s} type="button" aria-pressed={subject === s} className={subject === s ? 'on' : ''} onClick={() => pick(s)}>{SUBJECT_NAME[s]}</button>
             ))}

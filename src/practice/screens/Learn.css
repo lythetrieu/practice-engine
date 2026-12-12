@@ -5,8 +5,11 @@
   position: relative; z-index: 4; flex: none; height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 0 16px; background: var(--bg); border-bottom: 2px solid var(--line);
 }
-.pa .ln-toggle { display: flex; gap: 4px; padding: 3px; background: var(--surface); border-radius: 999px; }
-.pa .ln-toggle button { min-height: 44px; padding: 0 18px; border-radius: 999px; font: 700 15px var(--sans); color: var(--ink); background: transparent; }
+/* Scrolls sideways when the sections don't fit (6 on a phone); the HUD keeps its room. */
+.pa .ln-toggle { display: flex; gap: 4px; padding: 3px; background: var(--surface); border-radius: 999px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.pa .ln-toggle::-webkit-scrollbar { display: none; }
+.pa .ln-head > :not(.ln-toggle) { flex: none; }
+.pa .ln-toggle button { flex: none; white-space: nowrap; min-height: 44px; padding: 0 18px; border-radius: 999px; font: 700 15px var(--sans); color: var(--ink); background: transparent; }
 .pa .ln-toggle button.on { background: var(--primary); color: #FFFFFF; }
 
 /* the map area: one 390 x 696 frame (scaled down on a narrower phone) */

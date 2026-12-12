@@ -95,6 +95,18 @@ export function Sheet({ label, onClose, children, className }: { label: string; 
 // Move the focus after the next render, to the first element matching one of the selectors (never leave it on the page body).
 // A button that unmounts or becomes disabled when the student acts (a placed tile, an answer in the speed round)
 // would otherwise drop the focus to the top of the page.
+/** A row of subject buttons that scrolls sideways when it doesn't fit (6 sections on a phone): keeps the one that is
+    on in view. Pass the row's element and the subject. */
+export function useOnInView(ref: { current: HTMLElement | null }, key: unknown) {
+  useEffect(() => {
+    const row = ref.current, on = row?.querySelector<HTMLElement>('.on');
+    if (!row || !on || row.scrollWidth <= row.clientWidth) return;
+    const left = on.offsetLeft - row.offsetLeft, right = left + on.offsetWidth;
+    if (left < row.scrollLeft) row.scrollLeft = left - 8;
+    else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth + 8;
+  }, [ref, key]);
+}
+
 export function focusSoon(...selectors: string[]) {
   window.requestAnimationFrame(() => {
     for (const sel of selectors) {
