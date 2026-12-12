@@ -61,101 +61,101 @@ const DEFAULT_ICONS = ['forms', 'clock', 'chart', 'parent', 'review', 'target'];
 const icon = (name: string | undefined, i: number) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name ?? DEFAULT_ICONS[i % DEFAULT_ICONS.length]]}</svg>`;
 ---
 <Site title={site.title} description={site.description} path="/" page={false} schema={faqLd}>
-  <section class="h-hero">
-    <div class="wrap h-hero-grid">
-      <div class="h-copy">
-        <p class="h-pill"><span></span>{config.exam} practice · {plural(sections.length, 'section')}</p>
+  <section class="hp-hero">
+    <div class="wrap hp-hero-grid">
+      <div class="hp-copy">
+        <p class="hp-pill"><span></span>{config.exam} practice · {plural(sections.length, 'section')}</p>
         <h1>{site.heroTitle}</h1>
-        <p class="h-lede">{site.heroText}</p>
-        <div class="h-actions">
-          <a class="btn primary h-go" href={NEXT}>{site.ctaLabel}</a>
-          <a class="h-quiet" href="/student/">I have a student login →</a>
+        <p class="hp-lede">{site.heroText}</p>
+        <div class="hp-actions">
+          <a class="btn primary hp-go" href={NEXT}>{site.ctaLabel}</a>
+          <a class="hp-quiet" href="/student/">I have a student login →</a>
         </div>
-        <ul class="h-ticks">
+        <ul class="hp-ticks">
           <li>Free to start</li>
           {forms > 0 && <li>{plural(forms, 'full practice test')}</li>}
           <li>Parent report included</li>
         </ul>
       </div>
 
-      <figure class="h-shot">
-        <div class="h-glow" aria-hidden="true"></div>
-        <div class="h-window">
-          <div class="h-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{config.name}</span></div>
+      <figure class="hp-shot">
+        <div class="hp-glow" aria-hidden="true"></div>
+        <div class="hp-window">
+          <div class="hp-chrome" aria-hidden="true"><i></i><i></i><i></i><span>{config.name}</span></div>
           {sc ? (
-            <div class="h-screen">
-              <div class="h-top">
-                <span class="h-chip">{sectionName(sc.section)}</span>
-                <span class="h-count">Question 1{scSection ? ` of ${scSection.questions}` : ''}</span>
-                {perSection && scSection?.minutes != null && <span class="h-timer">{String(scSection.minutes).padStart(2, '0')}:00</span>}
+            <div class="hp-screen">
+              <div class="hp-top">
+                <span class="hp-chip">{sectionName(sc.section)}</span>
+                <span class="hp-count">Question 1{scSection ? ` of ${scSection.questions}` : ''}</span>
+                {perSection && scSection?.minutes != null && <span class="hp-timer">{String(scSection.minutes).padStart(2, '0')}:00</span>}
               </div>
-              <div class="h-bar"><span></span></div>
-              <p class="h-q" set:html={clean(sc.step.prompt)} />
-              {sc.step.fig && <div class="h-fig" set:html={svgOf(sc.step.fig)} />}
-              <div class={`h-opts ${sc.step.optFigs ? 'figs' : ''}`}>
+              <div class="hp-bar"><span></span></div>
+              <p class="hp-q" set:html={clean(sc.step.prompt)} />
+              {sc.step.fig && <div class="hp-fig" set:html={svgOf(sc.step.fig)} />}
+              <div class={`hp-opts ${sc.step.optFigs ? 'figs' : ''}`}>
                 {sc.step.opts.map((o, k) => (
-                  <div class={`h-opt ${k === sc.step.ans ? 'on' : ''}`}>
+                  <div class={`hp-opt ${k === sc.step.ans ? 'on' : ''}`}>
                     <b>{letterOf(k, 0)}</b>
-                    {sc.step.optFigs ? <span class="h-optfig" role="img" aria-label={o} set:html={svgOf(sc.step.optFigs[k])} /> : <span set:html={clean(o)} />}
+                    {sc.step.optFigs ? <span class="hp-optfig" role="img" aria-label={o} set:html={svgOf(sc.step.optFigs[k])} /> : <span set:html={clean(o)} />}
                   </div>
                 ))}
               </div>
             </div>
           ) : (
-            <div class="h-screen h-fallback">
+            <div class="hp-screen hp-fallback">
               <Fragment set:html={pack.logo.replace(/<\?xml[^>]*\?>/g, '').trim()} />
-              <div class="h-chips">{sections.map((s) => <span class="h-chip">{sectionShort(s.id)}</span>)}</div>
+              <div class="hp-chips">{sections.map((s) => <span class="hp-chip">{sectionShort(s.id)}</span>)}</div>
             </div>
           )}
         </div>
-        {sc && <figcaption class="h-caption">A question from the app's {sectionName(sc.section)} practice, with the right answer marked.</figcaption>}
+        {sc && <figcaption class="hp-caption">A question from the app's {sectionName(sc.section)} practice, with the right answer marked.</figcaption>}
       </figure>
     </div>
   </section>
 
-  <section class="h-numbers" aria-label="What the app holds">
+  <section class="hp-numbers" aria-label="What the app holds">
     <div class="wrap">
       <ul>{numbers.map((x) => <li><b>{x.n.toLocaleString('en-US')}</b><span>{x.label}</span></li>)}</ul>
     </div>
   </section>
 
   {site.steps.length > 0 && (
-    <section class="h-band">
+    <section class="hp-band">
       <div class="wrap">
-        <p class="h-kicker">How it works</p>
+        <p class="hp-kicker">How it works</p>
         <h2>From the first lesson to a full timed test</h2>
-        <ol class="h-steps">
-          {site.steps.map((s, i) => <li><span class="h-num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
+        <ol class="hp-steps">
+          {site.steps.map((s, i) => <li><span class="hp-num">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
         </ol>
       </div>
     </section>
   )}
 
   {site.features.length > 0 && (
-    <section class="h-band h-soft">
+    <section class="hp-band hp-soft">
       <div class="wrap">
-        <p class="h-kicker">Features</p>
+        <p class="hp-kicker">Features</p>
         <h2>Everything for practice, in one app</h2>
-        <div class="h-grid">
+        <div class="hp-grid">
           {site.features.map((f, i) => (
-            <div class="h-card"><span class="h-ico" set:html={icon(f.icon, i)} /><h3>{f.title}</h3><p>{f.text}</p></div>
+            <div class="hp-card"><span class="hp-ico" set:html={icon(f.icon, i)} /><h3>{f.title}</h3><p>{f.text}</p></div>
           ))}
         </div>
       </div>
     </section>
   )}
 
-  <section class="h-band" id="inside">
+  <section class="hp-band" id="inside">
     <div class="wrap">
-      <p class="h-kicker">What's inside</p>
+      <p class="hp-kicker">What's inside</p>
       <h2>Every section of the {config.exam}</h2>
-      {config.examFull && <p class="h-sub">{config.examFull}</p>}
-      <div class="h-secs">
+      {config.examFull && <p class="hp-sub">{config.examFull}</p>}
+      <div class="hp-secs">
         {sections.map((s) => {
           const t = fts.get(s.id);
           const n = pack.counts[s.id] ?? 0;
           return (
-            <div class="h-sec">
+            <div class="hp-sec">
               <h3>{s.page ? <a href={s.page}>{s.name}</a> : s.name}</h3>
               {s.description && <p>{s.description}</p>}
               <dl>
@@ -167,11 +167,11 @@ const icon = (name: string | undefined, i: number) => `<svg viewBox="0 0 24 24" 
         })}
       </div>
       {totalQuestions > 0 && (
-        <p class="h-sum"><b>{ft.title}:</b> {plural(totalQuestions, 'question')}{totalMinutes > 0 ? <> in {plural(totalMinutes, 'minute')}</> : null}, {perSection ? 'with a separate clock for each section' : 'with one clock for the whole test'}.{' '}
+        <p class="hp-sum"><b>{ft.title}:</b> {plural(totalQuestions, 'question')}{totalMinutes > 0 ? <> in {plural(totalMinutes, 'minute')}</> : null}, {perSection ? 'with a separate clock for each section' : 'with one clock for the whole test'}.{' '}
           {ft.sectionOrder === 'choose' ? 'You choose which section to start with.' : 'The sections come in a fixed order.'}</p>
       )}
       {dates.length > 0 && (
-        <div id="dates" class="h-dates">
+        <div id="dates" class="hp-dates">
           <h3>Test dates</h3>
           <ul class="dates">{dates.map((d) => <li data-date={d.date}><b>{d.label}</b>{d.who && <span>{d.who}</span>}</li>)}</ul>
         </div>
@@ -180,14 +180,14 @@ const icon = (name: string | undefined, i: number) => `<svg viewBox="0 0 24 24" 
   </section>
 
   {guides.length > 0 && (
-    <section class="h-band h-soft">
+    <section class="hp-band hp-soft">
       <div class="wrap">
-        <p class="h-kicker">Guides</p>
+        <p class="hp-kicker">Guides</p>
         <h2>{config.exam} guides</h2>
-        <div class="h-guides">
+        <div class="hp-guides">
           {guides.map((g) => (
-            <a class="h-guide" href={g.path}>
-              {g.meta.eyebrow && <span class="h-tag">{g.meta.eyebrow}</span>}
+            <a class="hp-guide" href={g.path}>
+              {g.meta.eyebrow && <span class="hp-tag">{g.meta.eyebrow}</span>}
               <h3>{g.meta.h1}</h3>
               <p>{g.meta.description}</p>
             </a>
@@ -198,10 +198,10 @@ const icon = (name: string | undefined, i: number) => `<svg viewBox="0 0 24 24" 
   )}
 
   {site.faq.length > 0 && (
-    <section class="h-band">
-      <div class="wrap h-faq">
+    <section class="hp-band">
+      <div class="wrap hp-faq">
         <div>
-          <p class="h-kicker">FAQ</p>
+          <p class="hp-kicker">FAQ</p>
           <h2>Questions parents ask</h2>
         </div>
         <div>{site.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}</div>
@@ -209,14 +209,14 @@ const icon = (name: string | undefined, i: number) => `<svg viewBox="0 0 24 24" 
     </section>
   )}
 
-  <section class="h-band">
+  <section class="hp-band">
     <div class="wrap">
-      <div class="h-final">
+      <div class="hp-final">
         <h2>{config.tagline}</h2>
         <p>Make a parent account, add your child, and start with a short lesson today.</p>
-        <a class="btn h-go-light" href={NEXT}>{site.ctaLabel}</a>
+        <a class="btn hp-go-light" href={NEXT}>{site.ctaLabel}</a>
       </div>
-      {site.disclaimer && <p class="note h-disc">{site.disclaimer}</p>}
+      {site.disclaimer && <p class="note hp-disc">{site.disclaimer}</p>}
     </div>
   </section>
 </Site>
