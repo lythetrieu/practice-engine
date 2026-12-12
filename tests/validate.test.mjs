@@ -374,3 +374,12 @@ test('pages: broken links, a # heading, bad front matter and engine paths are er
   assert.match(msgs((d) => addPage(d, 'Bad_Name.md', page(FRONT))), /lowercase/);
   assert.match(msgs((d) => addPage(d, 'a.md', 'no front matter')), /front matter/);
 });
+
+test('accounts.parentSignIn: email codes by default, "password" when asked, anything else is an error', () => {
+  assert.equal(loadPack(fixture('valid-pack')).pack.config.accounts.parentSignIn, 'code');
+  const pw = mutate((d) => rewrite(d, 'pack.yaml', (s) => `${s}\naccounts: { parentSignIn: password }\n`));
+  assert.equal(pw.ok, true, formatProblems(pw.errors));
+  assert.equal(pw.pack.config.accounts.parentSignIn, 'password');
+  const bad = mutate((d) => rewrite(d, 'pack.yaml', (s) => `${s}\naccounts: { parentSignIn: sms }\n`));
+  assert.equal(bad.ok, false);
+});

@@ -10,6 +10,9 @@ import { config } from '../../pack';
 // computer, the "Confirm it's you" dialog asks the parent for a new code again (change() below).
 // The page also leaves a hint for the header (who is signed in) and the app (profiles.ts). Static, noindex.
 const grades = config.audience?.options ?? [];
+// Parents sign in with an emailed code (default) or, when pack.yaml accounts.parentSignIn is "password", with a password.
+const pw = config.accounts.parentSignIn === 'password';
+const help = config.legal?.contactEmail;
 ---
 <Site title={`Account | ${config.name}`} description={`Parents: sign in, add your children and follow their practice. Students: sign in with the login your parent made.`} path="/account/" noindex>
 <div class="eyebrow" id="eyebrow">Account</div>
@@ -25,6 +28,7 @@ const grades = config.audience?.options ?? [];
     <button role="tab" id="t-student" aria-selected="false" aria-controls="p-student" type="button">Student</button>
   </div>
   <div id="p-parent" role="tabpanel" aria-labelledby="t-parent" class="card acct-box">
+    <div hidden={pw} class="stack" style="gap:14px">
     <p style="margin:0">Create your family account, give each child a login, and follow their practice. There is no password to remember: we email you a code.</p>
     <form id="f-email" class="stack">
       <label for="email">Email address</label>
@@ -38,6 +42,31 @@ const grades = config.audience?.options ?? [];
       <div class="row"><button class="btn primary" type="submit">Sign in</button><button class="btn" type="button" id="other-email">Use another email</button></div>
     </form>
     <p class="note" style="margin:0">New here? The same steps create your account.</p>
+    </div>
+    <div hidden={!pw} class="stack" style="gap:14px">
+      <form id="f-pw-in" class="stack">
+        <p style="margin:0">Sign in to your family account.</p>
+        <label for="pi-email">Email address</label>
+        <input id="pi-email" type="email" autocomplete="username" maxlength="254" required>
+        <label for="pi-pass">Password</label>
+        <input id="pi-pass" type="password" autocomplete="current-password" maxlength="200" required>
+        <button class="btn primary" type="submit">Sign in</button>
+        <p class="note" style="margin:0">New here? <button class="quiet" type="button" data-pw="up">Create a family account</button></p>
+      </form>
+      <form id="f-pw-up" class="stack" hidden>
+        <p style="margin:0">Create your family account, give each child a login, and follow their practice.</p>
+        <label for="pu-email">Email address</label>
+        <input id="pu-email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="pu-pass">Choose a password</label>
+        <input id="pu-pass" type="password" autocomplete="new-password" minlength="10" maxlength="200" required aria-describedby="pu-hint">
+        <p class="note" id="pu-hint" style="margin:0">At least 10 characters. A few words together are easy to remember.</p>
+        <p class="note" style="margin:0">We keep your email, your children’s nicknames and their practice progress, and nothing else. You can delete it all from this page.</p>
+        <label class="check"><input type="checkbox" id="pu-parent"><span>I am a parent or legal guardian, 18 or older, and I agree to my child’s practice progress being saved to this account.</span></label>
+        <button class="btn primary" type="submit">Create account</button>
+        <p class="note" style="margin:0">Have an account? <button class="quiet" type="button" data-pw="in">Sign in</button></p>
+      </form>
+      <p class="note" style="margin:0">Forgot your password? {help ? <>Email <a href={`mailto:${help}`}>{help}</a> from the address on the account and we will set a new one.</> : 'Contact the site owner to set a new one.'}</p>
+    </div>
   </div>
   <div id="p-student" role="tabpanel" aria-labelledby="t-student" class="card acct-box" hidden>
     <p style="margin:0">Sign in with the username and password your parent made for you.</p>
@@ -110,6 +139,11 @@ const grades = config.audience?.options ?? [];
   <p id="ra-why" style="margin:0 0 12px">This keeps your children’s logins safe on a shared computer.</p>
   <div class="ra-box">
     <p class="callout" id="ra-msg" role="status" hidden></p>
+    <form id="ra-pw" class="stack" hidden>
+      <label for="ra-pass">Your password</label>
+      <input id="ra-pass" type="password" autocomplete="current-password" maxlength="200" required>
+      <button class="btn primary" type="submit">Confirm</button>
+    </form>
     <form id="ra-send" class="stack">
       <p style="margin:0">We’ll email a 6-digit code to <b class="ra-email"></b>.</p>
       <button class="btn primary" type="submit">Email me a code</button>
@@ -207,6 +241,7 @@ const grades = config.audience?.options ?? [];
   const $ = (s: string) => document.querySelector(s) as any;
   const esc = (v: unknown) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
   const views = ['load', 'out', 'consent', 'parent', 'student'];
+  const PW = config.accounts.parentSignIn === 'password';
   const show = (v: string) => views.forEach((x) => { $('#v-' + x).hidden = x !== v; });
   const say = (t?: string, bad?: boolean) => { const m = $('#msg'); m.hidden = !t; m.textContent = t || ''; m.style.borderColor = bad ? 'var(--red)' : ''; };
   const head = (eyebrow: string, title: string) => { $('#eyebrow').textContent = eyebrow; $('#title').textContent = title; };
@@ -248,7 +283,9 @@ const grades = config.audience?.options ?? [];
       hint(null);
       if (d.pending) { head('Parent account', 'Almost there'); $('#c-email').textContent = d.pending; show('consent'); return; }
       head('Account', 'Sign in'); show('out');
-      if (toApp) say('The practice app is for families with an account. Parents: create an account (no password), then add your child. Students: sign in with the login your parent made.');
+      if (toApp) say(PW ? 'The practice app is for families with an account. Parents: create an account, then add your child. Students: sign in with the login your parent made.'
+        : 'The practice app is for families with an account. Parents: create an account (no password), then add your child. Students: sign in with the login your parent made.');
+      if (toApp && PW) pwView('up');
       return;
     }
     if (toApp && d.role === 'student') { location.replace('/app/'); return; }
@@ -278,7 +315,7 @@ const grades = config.audience?.options ?? [];
     return raWait = new Promise((done) => {
       const d = $('#reauth'), a: any = document.activeElement, back = a && a !== document.body ? a : lastFocus; raOk = false;
       document.querySelectorAll('.ra-email').forEach((b) => { b.textContent = ME ? ME.email : ''; });
-      $('#ra-send').hidden = false; $('#ra-code').hidden = true; $('#ra-in').value = ''; raSay('');
+      $('#ra-send').hidden = PW; $('#ra-pw').hidden = !PW; $('#ra-code').hidden = true; $('#ra-in').value = ''; $('#ra-pass').value = ''; raSay('');
       d.addEventListener('close', () => {
         raWait = null; done(raOk);
         setTimeout(() => {
@@ -286,7 +323,7 @@ const grades = config.audience?.options ?? [];
           if (back && back.isConnected && (!dlg || dlg.contains(back))) back.focus();
         });
       }, { once: true });
-      d.showModal(); $('#ra-send button').focus();
+      d.showModal(); (PW ? $('#ra-pass') : $('#ra-send button')).focus();
     });
   }
   async function raSend() {
@@ -301,6 +338,12 @@ const grades = config.audience?.options ?? [];
   $('#ra-code').onsubmit = async (e: Event) => {
     e.preventDefault(); const b = $('#ra-code button[type=submit]'); b.disabled = true; raSay('Checking…');
     const r = await api('/api/auth/reauth/', { step: 'verify', code: $('#ra-in').value.trim() }); b.disabled = false;
+    if (!r.ok) { raSay(r.error, true); return; }
+    raOk = true; $('#reauth').close();
+  };
+  $('#ra-pw').onsubmit = async (e: Event) => {
+    e.preventDefault(); const b = $('#ra-pw button'); b.disabled = true; raSay('Checking…');
+    const r = await api('/api/auth/reauth/', { step: 'password', password: $('#ra-pass').value }); b.disabled = false; $('#ra-pass').value = '';
     if (!r.ok) { raSay(r.error, true); return; }
     raOk = true; $('#reauth').close();
   };
@@ -428,6 +471,23 @@ const grades = config.audience?.options ?? [];
     e.preventDefault(); const btn = $('#f-code button[type=submit]'); btn.disabled = true; say('Checking…');
     const r = await api('/api/auth/verify/', { email: $('#sent-to').textContent, code: $('#code').value.trim() }); btn.disabled = false;
     if (!r.ok) { say(r.error, true); return; } say(''); load();
+  };
+  // Parent passwords (pack.yaml accounts.parentSignIn: password): sign in, or make the account in one step.
+  function pwView(w: string) { $('#f-pw-in').hidden = w !== 'in'; $('#f-pw-up').hidden = w !== 'up'; say(''); }
+  document.querySelectorAll('[data-pw]').forEach((b: any) => { b.onclick = () => { pwView(b.dataset.pw); $(b.dataset.pw === 'up' ? '#pu-email' : '#pi-email').focus(); }; });
+  $('#f-pw-in').onsubmit = async (e: Event) => {
+    e.preventDefault(); const btn = $('#f-pw-in button[type=submit]'); btn.disabled = true; say('Signing in…');
+    const r = await postChecked('/api/auth/password/', { step: 'signin', email: $('#pi-email').value.trim(), password: $('#pi-pass').value }, 'signin'); btn.disabled = false;
+    if (!r.ok) { say(r.error, true); return; }
+    $('#pi-pass').value = ''; say(''); load();
+  };
+  $('#f-pw-up').onsubmit = async (e: Event) => {
+    e.preventDefault();
+    if (!$('#pu-parent').checked) { say('Please confirm that you are a parent or guardian, 18 or older.', true); return; }
+    const btn = $('#f-pw-up button[type=submit]'); btn.disabled = true; say('Creating your account…');
+    const r = await postChecked('/api/auth/password/', { step: 'signup', email: $('#pu-email').value.trim(), password: $('#pu-pass').value, parent: true }, 'signin'); btn.disabled = false;
+    if (!r.ok) { say(r.error, true); return; }
+    $('#pu-pass').value = ''; say('Your account is ready. Add your first child below.'); load();
   };
   $('#f-student').onsubmit = async (e: Event) => {
     e.preventDefault(); const btn = $('#f-student button'); btn.disabled = true; say('Signing in…');

@@ -3,6 +3,7 @@
 import Shell from './_AdminShell.astro';
 import { adminGate, overview } from '../../lib/server/admin';
 import { db } from '../../lib/server/env';
+import { config } from '../../pack';
 export const prerender = false;
 
 const gate = await adminGate(Astro);
@@ -34,4 +35,26 @@ const links: [string, string, string][] = [
     {links.map(([name, href, text]) => <a class="card" href={href}><b>{name}</b><span>{text}</span></a>)}
   </div>
   <p class="note">“Active” means the child practiced and the app saved it. Counts are right now; nothing here is sent anywhere.</p>
+  {config.accounts.parentSignIn === 'password' && (
+    <section class="card" style="margin-top:22px;max-width:520px">
+      <h2 style="margin-top:0;font-size:1.3rem">Reset a parent’s password</h2>
+      <p class="note" style="margin-top:0">For a parent who forgot it. Check that the request comes from the account’s own email first. Their sessions end, and the new password shows here once.</p>
+      <form id="pr-form" class="stack">
+        <label for="pr-email">Parent’s email</label>
+        <input id="pr-email" type="email" autocomplete="off" maxlength="254" required>
+        <button class="btn primary" type="submit">Make a new password</button>
+      </form>
+      <p class="callout" id="pr-out" role="status" hidden></p>
+    </section>
+  )}
 </Shell>
+<script>
+  const f = document.querySelector<HTMLFormElement>('#pr-form');
+  if (f) f.onsubmit = async (e) => {
+    e.preventDefault();
+    const out = document.querySelector<HTMLElement>('#pr-out')!, email = document.querySelector<HTMLInputElement>('#pr-email')!;
+    const r = await (window as any).admPost('/api/admin/parent-password/', { email: email.value.trim() });
+    out.hidden = false;
+    out.textContent = r.ok ? `New password for ${email.value.trim()}: ${r.password} (shown once; pass it on privately).` : (r.error || 'That did not work.');
+  };
+</script>

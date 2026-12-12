@@ -9,6 +9,7 @@ export interface PackConfig {
   audience?: { label: string; options: { value: number; label: string }[] };
   brand: { logo: string; colors: { primary: string; primaryDark?: string; accent: string; reward?: string; background?: string; frame?: string } };
   mascot: { name: string; image?: string };
+  accounts: { parentSignIn: 'code' | 'password' };
   legal?: { operator: string; contactEmail: string; address?: string; governingLaw?: string; effectiveDate: string };
   sections: PackSection[];
   formats: string[];

@@ -70,6 +70,11 @@ export const configSchema = z.object({
     governingLaw: z.string().optional(),        // e.g. "the State of New York, USA"
     effectiveDate: day,
   }).strict().optional(),
+  // How parents sign in. "code" (default): a 6-digit code by email, no password. "password": email and password,
+  // with no email sent at all (for a site without a working mail sender); a forgotten password is reset by an admin.
+  accounts: z.object({
+    parentSignIn: z.enum(['code', 'password']).default('code'),
+  }).strict().default({}),
   sections: z.array(section).min(1),
   formats: z.array(z.enum(FORMATS)).min(1),
   // The letters on answer choices. One set: every question uses it. Several sets: they take turns by the question's

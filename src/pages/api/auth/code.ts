@@ -1,8 +1,9 @@
 import { bindings, db } from '../../../lib/server/env';
-import { postOnly, postRoute } from '../../../lib/server/http';
+import { HttpError, postOnly, postRoute } from '../../../lib/server/http';
 import { issueCode, normEmail } from '../../../lib/server/auth';
 import { requireHuman } from '../../../lib/server/human';
 import { sendCode } from '../../../lib/server/mail';
+import { passwordMode } from '../../../lib/server/parentPassword';
 
 export const prerender = false;
 
@@ -14,6 +15,7 @@ export const prerender = false;
  * in the answer (devCode) so the page can fill it in.
  */
 export const POST = postRoute(async ({ request, body, url }) => {
+  if (passwordMode()) throw new HttpError(404, 'Not found.'); // this site signs parents in with a password
   const email = normEmail(body.email);
   await requireHuman(request, 'signin', null);
   const code = await issueCode(db(), email);

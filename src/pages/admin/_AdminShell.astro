@@ -7,6 +7,7 @@ import { config } from '../../pack';
 
 export interface Props { title: string; active: 'overview' | 'reports' | 'errors' | 'questions'; lede?: string }
 const { title, active, lede } = Astro.props;
+const pw = config.accounts.parentSignIn === 'password';
 const tabs: [Props['active'], string, string][] = [['overview', 'Overview', '/admin/'], ['reports', 'Reports', '/admin/reports/'], ['errors', 'Errors', '/admin/errors/'], ['questions', 'Questions', '/admin/questions/']];
 ---
 <Site title={`${title} | Admin | ${config.name}`} description="Admin area." path={Astro.url.pathname} noindex>
@@ -21,8 +22,13 @@ const tabs: [Props['active'], string, string][] = [['overview', 'Overview', '/ad
 
   <dialog id="adm-ra" aria-labelledby="adm-ra-h">
     <h2 id="adm-ra-h">Confirm it’s you</h2>
-    <p id="adm-ra-why">Changes need a sign-in from the last few minutes. We email a 6-digit code to your account address.</p>
+    <p id="adm-ra-why">{pw ? 'Changes need a sign-in from the last few minutes. Enter your password again.' : 'Changes need a sign-in from the last few minutes. We email a 6-digit code to your account address.'}</p>
     <p class="note" id="adm-ra-note" hidden></p>
+    <form id="adm-ra-pw" class="stack" data-pw={pw ? '1' : undefined} hidden>
+      <label for="adm-ra-pass">Password</label>
+      <input id="adm-ra-pass" type="password" autocomplete="current-password" maxlength="200" required>
+      <button class="btn primary" type="submit">Confirm</button>
+    </form>
     <form id="adm-ra-send" class="stack"><button class="btn primary" type="submit">Email me a code</button></form>
     <form id="adm-ra-verify" class="stack" hidden>
       <label for="adm-ra-code">Code</label>
@@ -112,7 +118,8 @@ const tabs: [Props['active'], string, string][] = [['overview', 'Overview', '/ad
   function reauth(): Promise<boolean> {
     return new Promise((resolve) => {
       done = resolve;
-      $('#adm-ra-send').hidden = false; $('#adm-ra-verify').hidden = true; $('#adm-ra-note').hidden = true;
+      const pw = !!$('#adm-ra-pw').dataset.pw;
+      $('#adm-ra-pw').hidden = !pw; $('#adm-ra-send').hidden = pw; $('#adm-ra-verify').hidden = true; $('#adm-ra-note').hidden = true;
       dlg.showModal();
     });
   }
@@ -133,11 +140,25 @@ const tabs: [Props['active'], string, string][] = [['overview', 'Overview', '/ad
     $('#adm-ra-send').hidden = true; $('#adm-ra-verify').hidden = false;
     $<HTMLInputElement>('#adm-ra-code').focus();
   };
+  $<HTMLFormElement>('#adm-ra-pw').onsubmit = async (e) => {
+    e.preventDefault();
+    const inp = $<HTMLInputElement>('#adm-ra-pass'), r = await post('/api/auth/reauth/', { step: 'password', password: inp.value });
+    inp.value = '';
+    if (!r.ok) { const n = $('#adm-ra-note'); n.hidden = false; n.textContent = r.error; return; }
+    finish(true);
+  };
   $<HTMLFormElement>('#adm-ra-verify').onsubmit = async (e) => {
     e.preventDefault();
     const r = await post('/api/auth/reauth/', { step: 'verify', code: $<HTMLInputElement>('#adm-ra-code').value.trim() });
     if (!r.ok) { const n = $('#adm-ra-note'); n.hidden = false; n.textContent = r.error; return; }
     finish(true);
+  };
+
+  // For a page's own forms (admin/index.astro): send to /api/admin/, confirming first when the session is old.
+  (window as any).admPost = async (path: string, body: unknown) => {
+    let r = await post(path, body);
+    if (r.reauth && (await reauth())) r = await post(path, body);
+    return r;
   };
 
   // Buttons: <button data-act="/api/admin/report/" data-body='{"id":3,"resolved":true}'>. On success the page reloads, so the counts are right.
