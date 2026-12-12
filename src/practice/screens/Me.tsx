@@ -28,6 +28,7 @@ const DISC: Record<string, { bg: string; line: string }> = {
   milestone: { bg: '#FBF0CF', line: '#F6DB8E' },
   streak: { bg: '#FBE3DA', line: '#F6B9A6' },
   world: { bg: 'var(--ok-tint)', line: '#B9CFC2' },
+  section: { bg: '#E3EDF3', line: '#A9C6D8' },
   skill: { bg: 'color-mix(in srgb, var(--primary) 7%, #FFFFFF)', line: 'var(--sage-tint)' },
 };
 
@@ -60,16 +61,16 @@ function buildRows(p: Progress): Row[] {
     const g = prog[b.id] ?? { now: 0, max: 1 };
     const got = p.badges[b.id];
     const earned = !!got;
-    const unit = UNIT[b.id] ?? ['', ''];
+    const unit = UNIT[b.id] ?? b.unit ?? ['', ''];
     const best = g.note ? /(\d+) of (\d+)/.exec(g.note) : null;     // "Best: 2 of 3" (Perfect Lesson)
     const bestN = best ? +best[1] : 0, bestOf = best ? +best[2] : 0;
     const pct = earned ? 100
       : best && bestOf ? Math.round((bestN / bestOf) * 1000) / 10
       : g.max ? Math.min(100, Math.round((g.now / g.max) * 1000) / 10) : 0;
     const left = Math.max(0, g.max - g.now);
-    const m = MORE[b.id];
+    const m = MORE[b.id] ?? b.more;
     const phrase = (tail: boolean) => m ? `${left} more${(left === 1 ? m[0] : m[1]) ? ' ' + (left === 1 ? m[0] : m[1]) : ''}${tail ? ' ' + m[2] : '!'}` : '';
-    const short = b.id === 'xp-1000' ? `${num(g.now)}/${num(g.max)}` : best ? `Best ${bestN}/${bestOf}` : `${g.now}/${g.max}`;
+    const short = best ? `Best ${bestN}/${bestOf}` : `${num(g.now)}/${num(g.max)}`;
     const long = best ? `Best so far: ${bestN} of ${bestOf}` : `${num(g.now)} of ${num(g.max)} ${g.max === 1 ? unit[0] : unit[1]}`.trim();
     let cheer: string;
     let more: string | null = null;

@@ -40,6 +40,7 @@ export interface Progress {
   xp: number;
   xpDays: Record<string, number>;         // day -> XP earned that day
   qDays: Record<string, number>;          // day -> questions answered
+  answered: number;                       // questions answered in all (qDays keeps 60 days)
   secDays: Record<string, number>;        // day -> seconds spent in lessons
   days: string[];                         // days with at least one finished lesson, sorted
   lessons: Record<string, LessonRec>;     // finished lessons and passed unit checks
@@ -88,7 +89,7 @@ export function fresh(): Progress {
   const t = today();
   return {
     v: 1, started: t, testDate: null, target: null, grade: null, nextFall: false, sound: true, motion: true, subject: SUBJECTS[0] ?? '',
-    xp: 0, xpDays: {}, qDays: {}, secDays: {}, days: [], lessons: {}, tried: {}, checks: {}, chests: [],
+    xp: 0, answered: 0, xpDays: {}, qDays: {}, secDays: {}, days: [], lessons: {}, tried: {}, checks: {}, chests: [],
     run: 0, bestRun: 0, dayRun: { day: t, best: 0 }, mistakes: [], fixed: 0,
     quests: { day: t, claimed: [] }, badges: {}, reading: 0, tools: [], fullTests: 0, tests: [], inProgress: null, tutor: freshTutor(),
   };
@@ -429,6 +430,7 @@ export function finish(p00: Progress, f: Finish, t = today()): { p: Progress; r:
   }
   p = { ...p, run, bestRun, dayRun: { day: t, best: dayBest }, inProgress: null };
   p.qDays = { ...p.qDays, [t]: (p.qDays[t] || 0) + total };
+  p.answered = (p.answered || 0) + total;
   p.secDays = { ...p.secDays, [t]: (p.secDays[t] || 0) + Math.max(0, Math.round(f.seconds)) };
 
   // A lesson counts as passed with at least half right (f.pass, set by the level screen); the sample questions never count.
@@ -514,7 +516,39 @@ export function badgeProgress(p: Progress): Record<string, { now: number; max: n
     'test-day-ready': { now: p.tests.some((x) => config.fullTest.timeOptions.find((o) => o.id === x.mode)?.factor != null) ? 1 : 0, max: 1 },
     'xp-1000': { now: Math.min(p.xp, 1000), max: 1000 },
     'full-length': { now: Math.min(p.fullTests, 1), max: 1 },
+    ...moreProgress(p, best, lessonsDone),
   };
+}
+
+// The badges in badgeset.ts. A count tier caps at what the pack can give (a pack with 37 levels: "every level" is 37).
+function moreProgress(p: Progress, best: number, lessonsDone: number): Record<string, { now: number; max: number }> {
+  const c = (now: number, max: number) => ({ now: Math.min(now, max), max: Math.max(1, max) });
+  const levels = Object.keys(LESSONS).filter((k) => hasQuestions(k));
+  const recs = Object.entries(p.lessons).filter(([k]) => LESSONS[k]).map(([, r]) => r);
+  const stars = recs.reduce((n, r) => n + (r.stars || 0), 0);
+  const perfect = recs.filter((r) => r.of > 0 && r.best >= r.of).length;
+  const checks = SUBJECTS.flatMap((s) => WORLDS[s].map((w) => checkId(s, w.n))).filter((k) => p.lessons[k]).length;
+  const out: Record<string, { now: number; max: number }> = {
+    'streak-14': c(best, 14), 'streak-60': c(best, 60), 'streak-100': c(best, 100),
+    'days-10': c(p.days.length, 10), 'days-50': c(p.days.length, 50),
+    'levels-10': c(lessonsDone, Math.min(10, levels.length)), 'levels-25': c(lessonsDone, Math.min(25, levels.length)),
+    'levels-all': c(levels.filter((k) => p.lessons[k]).length, levels.length),
+    'stars-50': c(stars, Math.min(50, levels.length * 3)),
+    'xp-2500': c(p.xp, 2500), 'xp-5000': c(p.xp, 5000), 'xp-10000': c(p.xp, 10000),
+    'q-100': c(p.answered, 100), 'q-500': c(p.answered, 500), 'q-1000': c(p.answered, 1000), 'q-2500': c(p.answered, 2500),
+    'tests-3': c(p.fullTests, 3), 'tests-10': c(p.fullTests, 10),
+    'run-10': c(p.bestRun, 10), 'run-25': c(p.bestRun, 25),
+    'perfect-5': c(perfect, 5), 'perfect-20': c(perfect, 20),
+    'fixed-50': c(p.fixed, 50), 'checkpoint': c(checks, 1),
+  };
+  for (const s of SUBJECTS) {
+    const ls = WORLDS[s].flatMap((w) => w.lessons.map((l) => l.id)).filter((k) => hasQuestions(k));
+    const cs = WORLDS[s].map((w) => checkId(s, w.n)).filter((k) => hasQuestions(k));
+    const done = ls.filter((k) => p.lessons[k]).length;
+    out[`sec-${s}-start`] = c(done, Math.min(1, ls.length));
+    out[`sec-${s}-master`] = c(done + cs.filter((k) => p.lessons[k]).length, ls.length + cs.length);
+  }
+  return out;
 }
 
 // Badges that cannot move yet while only the sample questions exist (no ELA, worlds 2-6, reading sets,

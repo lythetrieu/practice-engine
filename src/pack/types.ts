@@ -2,7 +2,7 @@
 // `virtual:pack` and `virtual:pack-bank`). The pack's own file format is in src/pack/schema.mjs.
 import type { Step, LearnStep } from '../practice/levels/types';
 
-export interface PackSection { id: string; name: string; short?: string; description?: string; page?: string }
+export interface PackSection { id: string; name: string; short?: string; description?: string; page?: string; badge?: 'book' | 'pen' | 'calc' | 'grid' | 'fold' | 'shapes' | 'globe' }
 export type SectionScale = { type: 'linear'; min: number; max: number } | { type: 'table'; table: [number, number][] };
 export interface PackConfig {
   id: string; name: string; exam: string; examFull?: string; tagline: string;

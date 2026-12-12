@@ -26,6 +26,8 @@ const section = z.object({
   description: z.string().optional(),
   // a guide page about this section (pages/*.md path, e.g. /reading/): the home page's section card links to it
   page: z.string().regex(/^\/([a-z0-9-]+\/)+$/, 'page: a guide page path like /reading/').optional(),
+  // the icon on this section's Starter and Master badges (practice/badgeset.ts); default: by the section's place
+  badge: z.enum(['book', 'pen', 'calc', 'grid', 'fold', 'shapes', 'globe']).optional(),
 }).strict();
 
 // small line icons the home page can put on a feature card

@@ -21,10 +21,26 @@ export const BADGE_BY_ID = Object.fromEntries(BADGES.map((b) => [b.id, b]));
 export function BadgeArt({ id, earned, size = 60, className }: { id: string; earned: boolean; size?: number; className?: string }) {
   const b = BADGE_BY_ID[id];
   if (!b) return null;
+  const pal = earned ? b.palette : BADGE_LOCKED;
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" className={className}>
-      <Paths parts={b.parts} pal={earned ? b.palette : BADGE_LOCKED} />
+      <Paths parts={b.parts} pal={pal} />
+      {b.icon ? (
+        b.label ? <g transform="translate(60 45) scale(.7) translate(-60 -54)"><Paths parts={b.icon} pal={pal} /></g> : <Paths parts={b.icon} pal={pal} />
+      ) : null}
+      {b.label ? <Label text={b.label} pal={pal} /> : null}
     </svg>
+  );
+}
+
+// A tiered badge's number on a pill under its icon ("14", "2.5K", "ALL").
+function Label({ text, pal }: { text: string; pal: Palette }) {
+  const w = 16 + text.length * 10;
+  return (
+    <>
+      <rect x={60 - w / 2} y={70} width={w} height={22} rx={11} style={{ fill: pal.edge, stroke: pal.light }} strokeWidth={2.5} />
+      <text x="60" y="86.5" textAnchor="middle" fontFamily="'Charis SIL', Georgia, serif" fontWeight="700" fontSize="17" style={{ fill: '#FFFFFF' }}>{text}</text>
+    </>
   );
 }
 
