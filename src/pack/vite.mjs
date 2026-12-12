@@ -1,11 +1,12 @@
 // The Vite plugin that hands the chosen pack to the app: `import pack from 'virtual:pack'` (config, branding, map)
 // and `import('virtual:pack-bank')` (questions, passages, teaching steps; its own chunk, loaded after the first screen).
+// `virtual:pack-pages` holds the guide pages (pages/*.md); only the site build reads it.
 // Under `astro dev` it watches the pack folder: an edit reloads the app, and a broken edit shows the problems
 // in the terminal and the browser overlay while the last good copy keeps running.
 import path from 'node:path';
 import { formatProblems, loadPack } from './load.mjs';
 
-const IDS = { 'virtual:pack': 'pack', 'virtual:pack-bank': 'bank' };
+const IDS = { 'virtual:pack': 'pack', 'virtual:pack-bank': 'bank', 'virtual:pack-pages': 'pages' };
 
 export function packPlugin(dir, first) {
   let current = first;

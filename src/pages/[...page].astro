@@ -1,0 +1,71 @@
+---
+// The pack's guide pages (pages/*.md in the pack, checked by src/pack/load.mjs): breadcrumb, h1, updated date, the
+// Markdown, an optional FAQ and call to action, and Article + BreadcrumbList (+ FAQPage) structured data.
+import type { GetStaticPaths } from 'astro';
+import pages from 'virtual:pack-pages';
+import Site from '../layouts/Site.astro';
+import { config } from '../pack';
+import type { PackPage } from '../pack/types';
+import { renderMarkdown } from '../lib/site/markdown';
+
+export const getStaticPaths = (() => pages.map((p) => ({ params: { page: p.path.slice(1, -1) }, props: { p } }))) satisfies GetStaticPaths;
+
+const { p } = Astro.props as { p: PackPage };
+const { meta } = p;
+const { html } = renderMarkdown(p.body);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const abs = (x: string) => new URL(x, site).href;
+const org = { '@type': 'Organization', name: config.legal?.operator ?? config.name, url: abs('/') };
+const nice = new Date(`${meta.updated}T12:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const crumbs = [{ name: 'Home', path: '/' }, ...(meta.parent ? [meta.parent] : []), { name: meta.h1, path: p.path }];
+const schema = [
+  { '@type': 'Article', headline: meta.h1, description: meta.description, dateModified: meta.updated, datePublished: meta.updated, author: org, publisher: org, mainEntityOfPage: { '@id': `${abs(p.path)}#webpage` }, inLanguage: 'en' },
+  { '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })) },
+  ...(meta.faq.length ? [{ '@type': 'FAQPage', mainEntity: meta.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
+];
+---
+<Site title={meta.title} description={meta.description} path={p.path} schema={schema} noindex={meta.noindex}>
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>{crumbs.map((c, i) => <li>{i < crumbs.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}</ol>
+  </nav>
+  {meta.eyebrow && <div class="eyebrow">{meta.eyebrow}</div>}
+  <h1>{meta.h1}</h1>
+  <p class="note">Updated <time datetime={meta.updated}>{nice}</time> · {config.legal?.operator ?? config.name}</p>
+  <article class="guide" set:html={html} />
+  {meta.faq.length > 0 && (
+    <section class="guide faq">
+      <h2>Frequently asked questions</h2>
+      {meta.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </section>
+  )}
+  {meta.cta && (
+    <aside class="cta guide-cta">
+      <p>{meta.cta.text}</p>
+      <a class="btn primary" href={meta.cta.href}>{meta.cta.button}</a>
+    </aside>
+  )}
+  {config.site.disclaimer && <p class="note" style="margin-top:28px">{config.site.disclaimer}</p>}
+</Site>
+
+<style is:global>
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: 0 0 1rem; font-size: .88rem; color: var(--muted); }
+  .crumbs li + li::before { content: "›"; margin-right: .4rem; }
+  .crumbs a { color: inherit; }
+  .guide { max-width: 46rem; }
+  .guide h2 { font-size: clamp(1.35rem, 1.1rem + 1vw, 1.8rem); margin: 2.2rem 0 .5rem; }
+  .guide h3 { font-size: 1.12rem; margin: 1.5rem 0 .3rem; }
+  .guide ul, .guide ol { padding-left: 1.3rem; margin: .5rem 0; }
+  .guide ul { list-style: disc; }
+  .guide ol { list-style: decimal; }
+  .guide li { margin: .3rem 0; }
+  .guide a { color: var(--primary-edge); text-decoration: underline; text-underline-offset: 2px; }
+  .guide blockquote { border-left: 4px solid var(--accent); margin: 1rem 0; padding: .2rem 0 .2rem 1rem; color: var(--muted); }
+  .guide .tablewrap { overflow-x: auto; margin: .9rem 0; }
+  .guide table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  .guide th, .guide td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  .guide th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .guide img, .guide svg { max-width: 100%; height: auto; }
+  .guide.faq details { border-bottom: 1px solid var(--line); padding: .7rem 0; }
+  .guide.faq summary { font-weight: 700; cursor: pointer; }
+  .guide-cta { max-width: 46rem; margin-top: 2rem; text-align: left; }
+</style>

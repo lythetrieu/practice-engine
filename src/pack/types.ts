@@ -30,7 +30,7 @@ export interface PackConfig {
   };
   tips: Record<string, string[]>;
   testDates: { date: string; label: string; who?: string; grades?: number[] }[];
-  site: { url?: string; title: string; description: string; heroTitle: string; heroText: string; features: { title: string; text: string }[]; faq: { q: string; a: string }[]; disclaimer: string };
+  site: { url?: string; title: string; description: string; heroTitle: string; heroText: string; features: { title: string; text: string }[]; faq: { q: string; a: string }[]; disclaimer: string; noindex: boolean };
 }
 export interface PackLesson { id: string; section: string; world: number; level: number; title: string; skills: string[]; icon?: string }
 export interface PackWorld { section: string; n: number; name: string; unit: string; lessons: PackLesson[] }
@@ -53,3 +53,15 @@ export interface Teach { warmup?: Step; learn: LearnStep; guided: Step[]; mistak
 /** A fixed form of the full test: test section → question ids in order. */
 export type BankForm = Record<string, string[]>;
 export interface Bank { version: string; items: BankItem[]; passages: Record<string, BankPassage>; teach: Record<string, Teach>; forms?: Record<string, BankForm> }
+
+/** A guide page from pages/*.md: served at `path` (with the trailing slash), Markdown body, checked front matter. */
+export interface PackPage {
+  path: string;
+  file: string;
+  body: string;
+  meta: {
+    title: string; h1: string; description: string; updated: string; eyebrow?: string; home?: number;
+    parent?: { name: string; path: string }; cta?: { text: string; button: string; href: string };
+    faq: { q: string; a: string }[]; noindex: boolean;
+  };
+}

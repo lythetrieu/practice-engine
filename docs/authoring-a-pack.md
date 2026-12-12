@@ -18,6 +18,7 @@ The pack format is defined in two files. They are the source of truth if this gu
 7. [Passages](#7-passages)
 8. [Validation](#8-validation)
 9. [Content rules for authors](#9-content-rules-for-authors)
+10. [Guide pages](#10-guide-pages)
 
 ---
 
@@ -433,6 +434,7 @@ site:
   faq:
     - { q: Is this the official test?, a: "No. The questions are original and written for this site." }
   disclaimer: Not affiliated with or endorsed by the makers of the Alpha Test.
+  noindex: false        # true: every page says noindex (a preview address before the real domain)
 ```
 
 ---
@@ -1193,3 +1195,36 @@ These rules are not all things a program can check. You are responsible for them
 - Do not link children to other websites from a question, tip or passage.
 
 **Be honest about scores.** The score is an estimate. The `scoring.disclaimer` must say that, and it should say the exam maker does not publish the conversion if that is true. Don't promise admission, and don't set `benchmarks` as if they were official cutoffs unless the exam maker publishes them. Label them as examples.
+
+---
+
+## 10. Guide pages
+
+Articles about the test (dates, format, each section, scoring) live in the pack as Markdown under `pages/`. Each file is
+one page: `pages/test-dates.md` is served at `/test-dates/`, `pages/subtests/reading.md` at `/subtests/reading/`, and
+`pages/subtests/index.md` at `/subtests/`. Pages go into the sitemap. The engine's own paths (`/app/`, `/account/`,
+`/student/`, `/privacy/`, `/terms/`, `/api/`, `/admin/`) cannot be used.
+
+```markdown
+---
+title: TACHS Test Dates 2026 | TACHS Practice      # <title>, 70 characters at most
+h1: TACHS test dates for 2026                      # the page's only h1
+description: When the TACHS is given, when to register, and when scores arrive.   # 170 characters at most
+updated: "2026-12-12"                               # shown on the page and in the Article data
+eyebrow: Test dates                                # optional small label above the h1
+home: 2                                            # optional: listed on the home page's guide list, in this order
+parent: { name: Subtests, path: /subtests/ }       # optional middle step of the breadcrumb
+cta: { text: "Try a timed Reading section.", button: Start practicing, href: /account/?next=app }   # optional
+faq:                                               # optional; also sent as FAQPage data
+  - { q: When is the TACHS?, a: "..." }
+noindex: false                                     # optional
+---
+## Start sections at two hashes
+
+Markdown with GitHub tables. Link other guide pages as [text](/subtests/reading/) (with the trailing slash).
+```
+
+Each page gets a breadcrumb, the date, Article and BreadcrumbList structured data (FAQPage too when it has `faq`), the
+call to action and the site disclaimer. Validation stops the build when a page has no front matter, a `#` heading, a
+title or description that is too long, or a link to a path on the site that no page or engine route answers.
+

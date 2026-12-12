@@ -1,6 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
 import { config, pack, sectionShort } from '../pack';
+import pages from 'virtual:pack-pages';
 
 // The home page, built only from the pack: config.site (title, description, hero, features, FAQ, disclaimer), plus an
 // "About the test" block worked out from config.sections, config.fullTest and config.testDates.
@@ -13,6 +14,8 @@ const perSection = ft.timing === 'per-section';
 const totalMinutes = perSection ? ft.sections.reduce((n, s) => n + (s.minutes ?? 0), 0) : (ft.minutes ?? 0);
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const lessons = pack.worlds.reduce((n, w) => n + w.lessons.length, 0);
+// The guide pages that asked for a place here (front matter `home:`), in that order.
+const guides = pages.filter((g) => g.meta.home).sort((a, b) => (a.meta.home ?? 0) - (b.meta.home ?? 0));
 
 // Test dates still ahead (the page is built once; a small script below hides a date once it has passed).
 const todayIso = new Date().toISOString().slice(0, 10);
@@ -99,6 +102,19 @@ const faqLd = site.faq.length ? {
     </div>
   </section>
 
+  {guides.length > 0 && (
+    <section class="band">
+      <div class="wrap">
+        <h2>{config.exam} guides</h2>
+        <div class="features guides">
+          {guides.map((g) => (
+            <a class="card" href={g.path}><h3>{g.meta.h1}</h3><p>{g.meta.description}</p></a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
   {site.faq.length > 0 && (
     <section class="band faq">
       <div class="wrap">
@@ -122,6 +138,10 @@ const faqLd = site.faq.length ? {
     </div>
   </section>
 </Site>
+<style>
+  .guides a.card { color: inherit; text-decoration: none; display: block; }
+  .guides a.card:hover h3 { text-decoration: underline; }
+</style>
 <script is:inline>
   // Hides a test date once it has passed (the page is built once, the visitor may come later).
   (function () {

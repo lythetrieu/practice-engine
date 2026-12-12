@@ -344,3 +344,33 @@ test('scopeSvgIds leaves an svg with no ids alone and rewrites only references t
   assert.match(out, /href="#f[0-9a-f]{6}-a"/);
   assert.match(out, /href="#other"/);
 });
+
+// ---------------------------------------------------------------- guide pages (pages/*.md)
+
+const page = (front, body = '## Section\n\nText.') => `---\n${front}\n---\n${body}\n`;
+const FRONT = 'title: A guide\nh1: A guide\ndescription: What the guide says.\nupdated: "2026-12-12"';
+const addPage = (d, rel, text) => { const f = path.join(d, 'pages', rel); mkdirSync(path.dirname(f), { recursive: true }); writeFileSync(f, text); };
+
+test('pages: a Markdown file becomes a page at its path, and links between pages are checked', () => {
+  const r = mutate((d) => {
+    addPage(d, 'dates.md', page(`${FRONT}\nhome: 1`, '## When\n\nSee [the format](/test/format/), [practice](/app/#/learn) and [home](/).'));
+    addPage(d, 'test/format.md', page(`${FRONT}\nparent: { name: Test, path: /test/ }`));
+    addPage(d, 'test/index.md', page(FRONT));
+  });
+  assert.equal(r.ok, true, formatProblems(r.errors));
+  assert.deepEqual(r.pages.map((p) => p.path), ['/dates/', '/test/format/', '/test/']);
+  assert.equal(r.pages[0].meta.home, 1);
+  assert.equal(r.stats.pages, 3);
+});
+
+test('pages: broken links, a # heading, bad front matter and engine paths are errors', () => {
+  const msgs = (fn) => mutate(fn).errors.map((e) => `${e.where} ${e.message}`).join('\n');
+  assert.match(msgs((d) => addPage(d, 'a.md', page(FRONT, 'Go to [nowhere](/nope/).'))), /link "\/nope\/" reaches no page/);
+  assert.match(msgs((d) => addPage(d, 'a.md', page(FRONT, 'Go [here](/a).'))), /page links end with \//);
+  assert.match(msgs((d) => addPage(d, 'a.md', page(FRONT, '# Second h1'))), /already has its h1/);
+  assert.match(msgs((d) => addPage(d, 'a.md', page('title: x'))), /h1/);
+  assert.match(msgs((d) => addPage(d, 'a.md', page(`${FRONT.replace('A guide', 'x'.repeat(80))}`))), /70 characters/);
+  assert.match(msgs((d) => addPage(d, 'app.md', page(FRONT))), /belongs to the engine/);
+  assert.match(msgs((d) => addPage(d, 'Bad_Name.md', page(FRONT))), /lowercase/);
+  assert.match(msgs((d) => addPage(d, 'a.md', 'no front matter')), /front matter/);
+});

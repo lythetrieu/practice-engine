@@ -122,7 +122,27 @@ export const configSchema = z.object({
     features: z.array(z.object({ title: text, text }).strict()).default([]),
     faq: z.array(z.object({ q: text, a: text }).strict()).default([]),
     disclaimer: z.string().default(''),
+    // true: every site page says noindex (a preview address, before the real domain is live)
+    noindex: z.boolean().default(false),
   }).strict(),
+}).strict();
+
+// ---------------------------------------------------------------- pages/*.md (guide pages, front matter)
+
+// One guide page: Markdown under pages/, served at /<path>/ (pages/tachs/dates.md → /tachs/dates/).
+export const pageSchema = z.object({
+  title: text.refine((t) => t.length <= 70, 'title: 70 characters at most (search results cut longer titles)'),
+  h1: text,
+  description: text.refine((t) => t.length <= 170, 'description: 170 characters at most'),
+  updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'updated: a date like 2026-12-12'),
+  eyebrow: z.string().optional(),
+  // a place on the home page's guide list (1 first); left out, the page is not listed there
+  home: z.number().int().positive().optional(),
+  // the breadcrumb's middle step, e.g. { name: Subtests, path: /subtests/ }
+  parent: z.object({ name: text, path: z.string().regex(/^\/([a-z0-9-]+\/)*$/) }).strict().optional(),
+  cta: z.object({ text, button: text, href: z.string().regex(/^\//, 'cta.href: a path on this site') }).strict().optional(),
+  faq: z.array(z.object({ q: text, a: text }).strict()).default([]),
+  noindex: z.boolean().default(false),
 }).strict();
 
 // fullTest.forms, after a file path is read: form id → test section → question ids in order

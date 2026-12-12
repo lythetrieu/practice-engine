@@ -25,7 +25,7 @@ const site = Astro.site ?? new URL(Astro.url.origin);
 const abs = (p: string) => new URL(p, site).href;
 const is404 = /^\/404(\.html|\/)?$/.test(Astro.url.pathname) || path === '/404';
 const canonical = is404 ? undefined : abs(path);
-const robots = noindex || is404 ? 'noindex,follow' : undefined;
+const robots = noindex || config.site.noindex || is404 ? 'noindex,follow' : undefined;
 
 const SITE_ID = abs('/#website');
 const nodes: LdNode[] = (Array.isArray(schema) ? schema : schema ? [schema] : []).map((n) => {

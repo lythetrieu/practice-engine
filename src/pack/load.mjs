@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { FORMATS, configSchema, curriculumSchema, formsSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
+import { FORMATS, configSchema, curriculumSchema, formsSchema, pageSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
 
 const LETTERS = 'ABCDEF';
 
@@ -305,6 +305,8 @@ export function loadPack(dir) {
   for (const sk of skillList) if (!steps.some((x) => x.skill === sk.id)) warn('skills.yaml', sk.id, 'no questions use this skill');
   for (const p of Object.values(passages)) if (!steps.some((x) => x.pid === p.id)) warn(p.file, p.id, 'no question uses this passage');
 
+  const pages = loadPages(dir, { err, warn, check });
+
   if (errors.length) return { ok: false, errors, warnings };
   const pack = {
     // the forms' questions travel with the bank; the config keeps only the form ids for the start screen
@@ -322,10 +324,61 @@ export function loadPack(dir) {
     passages: Object.fromEntries(Object.values(passages).map((p) => [p.id, { id: p.id, title: p.title, genre: p.genre, intro: p.intro, paras: p.paragraphs, src: p.source, ...(p.numbered ? {} : { nonum: true }) }])),
     teach,
   };
-  return { ok: true, errors, warnings, pack, bank, stats: { questions: steps.length, passages: Object.keys(passages).length, lessons: worlds.reduce((n, w) => n + w.lessons.length, 0), worlds: worlds.length } };
+  return { ok: true, errors, warnings, pack, bank, pages, stats: { pages: pages.length, questions: steps.length, passages: Object.keys(passages).length, lessons: worlds.reduce((n, w) => n + w.lessons.length, 0), worlds: worlds.length } };
 }
 
 /** "questions/math.yaml › m-003 › choices" style location for a schema issue. */
+// Engine routes a guide page may link to, and first path segments a page may not take.
+const ENGINE_LINKS = /^\/(app|account|student|privacy|terms)\/([?#].*)?$/;
+const RESERVED = new Set(['app', 'account', 'student', 'api', 'admin', 'privacy', 'terms', '404', '_astro', 'sitemap-index.xml', 'robots.txt']);
+const PAGE_PATH = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/;
+
+/**
+ * Guide pages: pages/**\/*.md, front matter (pageSchema) between --- lines, then Markdown. pages/a/b.md is served at
+ * /a/b/ and pages/a/index.md at /a/. Links inside the pack's pages must reach a page or an engine route.
+ */
+export function loadPages(dir, { err, warn, check }) {
+  const root = path.join(dir, 'pages');
+  if (!existsSync(root)) return [];
+  const files = [];
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (e.name.endsWith('.md')) files.push(f); } };
+  walk(root);
+  const pages = [];
+  for (const f of files) {
+    const file = path.relative(dir, f);
+    const relPath = path.relative(root, f).replace(/\\/g, '/').replace(/\.md$/, '').replace(/(^|\/)index$/, '');
+    if (!relPath) { err(file, '', 'pages/index.md would replace the home page; the home page comes from pack.yaml site'); continue; }
+    if (!PAGE_PATH.test(relPath)) { err(file, '', `path "${relPath}": lowercase letters, digits and hyphens only`); continue; }
+    if (RESERVED.has(relPath.split('/')[0])) { err(file, '', `"/${relPath.split('/')[0]}/" belongs to the engine; pick another file name`); continue; }
+    const raw = readFileSync(f, 'utf8').replace(/^\uFEFF/, '');
+    const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+    if (!m) { err(file, '', 'starts with front matter between two --- lines'); continue; }
+    let front;
+    try { front = yaml.load(m[1], { schema: yaml.CORE_SCHEMA, filename: f }); } catch (e) { err(file, 'front matter', String(e.message || e).split('\n')[0]); continue; }
+    const meta = check(pageSchema, front, file);
+    if (!meta) continue;
+    const body = m[2].trim();
+    if (!body) { err(file, '', 'has no text after the front matter'); continue; }
+    const prose = body.replace(/```[\s\S]*?```/g, '');
+    if (/^#\s/m.test(prose)) err(file, '', 'a "# " heading: the page already has its h1 (front matter h1); start sections at ##');
+    pages.push({ path: `/${relPath}/`, file, meta, body });
+  }
+  const known = new Set(['/', ...pages.map((p) => p.path)]);
+  for (const p of pages) {
+    const links = [...p.body.matchAll(/\]\((\/[^)\s]*)/g), ...p.body.matchAll(/href="(\/[^"]*)"/g)].map((x) => x[1]);
+    if (p.meta.cta) links.push(p.meta.cta.href);
+    if (p.meta.parent) links.push(p.meta.parent.path);
+    for (const l of links) {
+      const bare = l.replace(/[?#].*$/, '');
+      if (known.has(bare) || ENGINE_LINKS.test(l)) continue;
+      err(p.file, '', `link "${l}" reaches no page${bare.endsWith('/') ? '' : ' (page links end with /)'}`);
+    }
+  }
+  const homes = pages.filter((p) => p.meta.home).map((p) => p.meta.home);
+  if (new Set(homes).size !== homes.length) warn('pages', '', 'two pages share one home: number; their order on the home page is not fixed');
+  return pages;
+}
+
 function where(p, value, name) {
   if (!p.length) return '';
   const parts = [...p];
