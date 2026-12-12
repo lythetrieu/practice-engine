@@ -28,7 +28,9 @@ const missing = config.legal && !config.legal.governingLaw ? ['governingLaw'] : 
 
 <h2>Accounts</h2>
 <ul>
-  <li>Use an email address you control. We sign you in with a code we send to it.</li>
+  {config.accounts.parentSignIn === 'password'
+    ? <li>Use an email address you control, and a password you do not use on other sites. Keep it private. If you forget it, write to us from that address and we will set a new one.</li>
+    : <li>Use an email address you control. We sign you in with a code we send to it.</li>}
   <li>Keep your children’s logins to your family. Do not share a login with people outside it.</li>
   <li>Tell us right away if you think someone else got into your account.</li>
   <li>You can delete a child’s profile or your whole account at any time at <a href="/account/">/account/</a>. See the <a href="/privacy/">privacy notice</a> for what we collect and keep.</li>

@@ -9,6 +9,8 @@
 import LegalPage from './_LegalPage.astro';
 import { config, mascotName } from '../../pack';
 import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from './_legal';
+// Parents sign in with an emailed code, or (pack.yaml accounts.parentSignIn: password) with a password and no email.
+const pw = config.accounts.parentSignIn === 'password';
 ---
 <LegalPage title={`Privacy notice | ${siteName}`} description={`What ${siteName} collects, why, who sees it, how long we keep it, and how parents can review or delete it.`} path="/privacy/" eyebrow="Privacy">
 <!--
@@ -20,7 +22,8 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
 <div class="short">
   <h2>The short version</h2>
   <ul>
-    <li>A parent signs in with an email address and a 6-digit code. There is no parent password.</li>
+    {pw ? <li>A parent signs in with an email address and a password. We do not send email.</li>
+      : <li>A parent signs in with an email address and a 6-digit code. There is no parent password.</li>}
     <li>A child is a nickname{hasGrade ? ' and an optional grade level' : ''}, plus a username and password the parent gives them. We never ask a child for an email address or a full name.</li>
     <li>We save the child’s practice progress and which questions they got right or wrong. Children only tap and choose answers: nothing they type is stored.</li>
     <li>No ads. No selling or renting information. No analytics or tracking cookies.</li>
@@ -35,9 +38,11 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
 
 <h3>From a parent</h3>
 <ul>
-  <li><b>Email address.</b> To sign you in, and to send the sign-in code and one welcome note when you create the account. We do not send marketing email.</li>
+  {pw ? <li><b>Email address.</b> As your account name, and so we can tell it is you when you write to us (for example, to reset a forgotten password). We do not send marketing email.</li>
+    : <li><b>Email address.</b> To sign you in, and to send the sign-in code and one welcome note when you create the account. We do not send marketing email.</li>}
   <li><b>When you confirmed you are a parent or guardian,</b> and when you last signed in or used the account.</li>
-  <li><b>Sign-in codes.</b> Each 6-digit code is kept only as a scrambled value, for 10 minutes. A code works once.</li>
+  {pw ? <li><b>Your password,</b> kept only as a scrambled (hashed) value, so we cannot read it. After 10 wrong tries in a row the account is locked for 15 minutes.</li>
+    : <li><b>Sign-in codes.</b> Each 6-digit code is kept only as a scrambled value, for 10 minutes. A code works once.</li>}
   <li><b>A sign-in session.</b> A random token in a cookie. We keep only a scrambled copy of it on our side.</li>
 </ul>
 
@@ -65,7 +70,7 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
 <h3>Technical information</h3>
 <ul>
   <li><b>IP address.</b> {siteName} runs on Cloudflare, which sees the IP address of every visit in order to deliver and protect the site. Our code uses the address only to apply rate limits (for example, to stop someone guessing sign-in codes). We do not save it in our database or tie it to an account.</li>
-  <li><b>Bot check.</b> If we turn on Cloudflare Turnstile, a short check runs before a student sends a report or a parent asks for a sign-in code. Cloudflare receives the visitor’s IP address and browser details for that check.</li>
+  <li><b>Bot check.</b> If we turn on Cloudflare Turnstile, a short check runs before a student sends a report or a parent signs in. Cloudflare receives the visitor’s IP address and browser details for that check.</li>
   <li><b>Server logs.</b> Cloudflare keeps short-lived logs of requests and errors for the site, which we use to run and fix it.</li>
   <li><b>Daily counters.</b> We count things like sign-in emails sent in a day, so the site stays within its limits. They hold numbers, not people.</li>
 </ul>
@@ -82,7 +87,8 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
   <li>To run the site: sign people in, keep each child’s progress, and show parents a summary.</li>
   <li>To keep it safe: limit sign-in tries, stop bots, and fix crashes.</li>
   <li>To make the practice better: find questions that need fixing, using the answer log and the problem reports.</li>
-  <li>To write to a parent about the account (the sign-in code and a welcome note). Nothing else.</li>
+  {pw ? <li>To answer a parent who writes to us about the account. Nothing else.</li>
+    : <li>To write to a parent about the account (the sign-in code and a welcome note). Nothing else.</li>}
 </ul>
 <p>We do not use children’s information for advertising, and we do not build profiles of them for anything but their own practice.</p>
 
@@ -100,7 +106,7 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
   <thead><tr><th>Name</th><th>What it does</th><th>How long</th></tr></thead>
   <tbody>
     <tr><td>Parent sign-in cookie</td><td>Keeps a parent signed in on this browser.</td><td>60 days, renewed when used</td></tr>
-    <tr><td>Sign-up cookie</td><td>Holds a new parent’s place between proving the email and confirming they are a parent or guardian.</td><td>15 minutes</td></tr>
+    {!pw && <tr><td>Sign-up cookie</td><td>Holds a new parent’s place between proving the email and confirming they are a parent or guardian.</td><td>15 minutes</td></tr>}
     <tr><td>Student sign-in cookie</td><td>Keeps a child signed in on this device.</td><td>120 days, renewed when used</td></tr>
     <tr><td>Saved on the device</td><td>The practice app keeps a copy of progress and answers not yet sent, a language choice and a few settings, so it works offline and does not lose work. A service worker also saves the app’s files for offline use.</td><td>Until you clear the browser’s data or sign out and forget the profile</td></tr>
   </tbody>
@@ -127,7 +133,7 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
 <h2>Children under 13 and parental consent</h2>
 <p>{siteName} is for students, and many are under 13. In the United States, the Children’s Online Privacy Protection Act (COPPA) says a site must get a parent’s permission before it collects personal information from a child under 13. This is how we do it:</p>
 <ul>
-  <li>Only a parent or guardian can make an account. They prove they control the email address with a 6-digit code, then confirm in a checkbox that they are a parent or legal guardian, 18 or older, and that they agree to their child’s practice progress being saved to the account as described here. The page they confirm on links to this notice.</li>
+  <li>Only a parent or guardian can make an account. {pw ? 'They give an email address and choose a password, and confirm' : 'They prove they control the email address with a 6-digit code, then confirm'} in a checkbox that they are a parent or legal guardian, 18 or older, and that they agree to their child’s practice progress being saved to the account as described here. The page they confirm on links to this notice.</li>
   <li>A parent adds each child ({MAX_CHILDREN} at most) and gives them the login. A child cannot make an account by themselves.</li>
   <li>We collect from a child only what is listed above, and only what is needed to run the practice. We do not ask a child for more information to take part.</li>
   <li>We do not let a child post anything, send a message, or share anything with other users. There is no chat and no public profile.</li>
@@ -136,7 +142,7 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
 <h2>Your choices as a parent</h2>
 <ul>
   <li><b>Review.</b> Sign in at <a href="/account/">/account/</a> to see each child’s profile and a summary of their practice. To ask for a full copy of what we hold about your family, email us.</li>
-  <li><b>Delete.</b> On the same page you can remove a child (their login, progress, answers and reports go with it) or delete the whole account. Both take effect at once and cannot be undone. For safety, you will be asked to confirm with a new emailed code first.</li>
+  <li><b>Delete.</b> On the same page you can remove a child (their login, progress, answers and reports go with it) or delete the whole account. Both take effect at once and cannot be undone. For safety, you will be asked to confirm {pw ? 'with your password' : 'with a new emailed code'} first.</li>
   <li><b>Refuse further collection.</b> You can stop at any time by not letting your child sign in, by resetting their login, or by deleting the profile. You can also email us to ask us to stop collecting.</li>
   <li><b>Questions or concerns.</b> Email <a href={`mailto:${legal.email}`}>{legal.email}</a>. We will answer in a reasonable time.</li>
 </ul>
@@ -144,7 +150,8 @@ import { examName, gradeLabel, hasGrade, legal, MAX_CHILDREN, siteName } from '.
 <h2>How we keep it safe</h2>
 <ul>
   <li>All traffic uses HTTPS.</li>
-  <li>Parents have no password to steal: access is by an emailed code that expires, with limits on tries.</li>
+  {pw ? <li>Parent passwords are stored scrambled with a secret key, with limits on tries. A forgotten password is reset only by us, after we check the request comes from the account’s email address.</li>
+    : <li>Parents have no password to steal: access is by an emailed code that expires, with limits on tries.</li>}
   <li>Children’s passwords and sign-in codes are stored scrambled with a secret key. Sign-in tokens are stored scrambled too.</li>
   <li>Changes to an account, such as deleting it or making a new login, need a recent sign-in.</li>
   <li>People who work on the site can see summaries of reports, errors and question statistics. Those views show no names and no email addresses.</li>
