@@ -492,7 +492,11 @@ export function badgeProgress(p: Progress): Record<string, { now: number; max: n
   const firstWorld = SUBJECTS.reduce((m, s) => Math.max(m, WORLDS[s][0] ? doneIn(s, 1) : 0), 0);
   const worldsDone = SUBJECTS.reduce((m, s) => Math.max(m, ...WORLDS[s].map((w) => doneIn(s, w.n) + (checkPassed(p, s, w.n) ? 1 : 0)), 0), 0);
   const worldMax = Math.min(...SUBJECTS.flatMap((s) => WORLDS[s].map((w) => w.lessons.length + 1)), 99);
-  const travel = SUBJECTS.reduce((m, s) => Math.max(m, openWorlds(p, s) / Math.max(1, worldCount(s))), 0);
+  // World Traveler: every world of one section open. Only sections with two or more worlds count (a section with
+  // one world is open from the start); the section closest to done is shown, in worlds ("2 of 3 worlds").
+  const multi = SUBJECTS.filter((s) => worldCount(s) >= 2);
+  const travel = (multi.length ? multi : SUBJECTS).map((s) => ({ now: openWorlds(p, s), max: Math.max(1, worldCount(s)) }))
+    .reduce((m, x) => ((x.now - 1) / Math.max(1, x.max - 1) > (m.now - 1) / Math.max(1, m.max - 1) ? x : m), { now: 0, max: 1 });
   return {
     'first-steps': { now: Math.min(lessonsDone, 1), max: 1 },
     'first-flame': { now: Math.min(best, 3), max: 3 },
@@ -500,7 +504,7 @@ export function badgeProgress(p: Progress): Record<string, { now: number; max: n
     'steady-studier': { now: Math.min(best, 30), max: 30 },
     'park-explorer': { now: Math.min(firstWorld, 2), max: 2 },
     'grammar-guardian': { now: Math.min(worldsDone, worldMax), max: worldMax },
-    'world-traveler': { now: Math.round(travel * 100), max: 100 },
+    'world-traveler': travel,
     'bookworm': { now: Math.min(readingSets, 5), max: 5 },
     'hot-streak': { now: Math.min(p.bestRun, 5), max: 5 },
     'perfect-lesson': bestLesson.share === 1
