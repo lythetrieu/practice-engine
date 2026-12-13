@@ -18,7 +18,11 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "admin:claim": "node scripts/admin-claim.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "check": "astro check"
+    "check": "astro check",
+    "e2e": "node scripts/e2e.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "linkcheck": "node scripts/linkcheck.mjs",
+    "ship": "node scripts/ship.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.3.3",
@@ -39,6 +43,7 @@
   "devDependencies": {
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "playwright-core": "^1.61.1",
     "typescript": "^5.9.0",
     "wrangler": "^4.144.0"
   }

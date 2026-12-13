@@ -64,7 +64,7 @@ Check a pack without running anything:
 npm run validate -- --pack demo-isee
 ```
 
-`npm run validate -- --all` checks every pack, and `npm test` runs the validator's tests.
+`npm run validate -- --all` checks every pack, and `npm test` runs the validator's tests (more under [Tests and a checked deploy](#tests-and-a-checked-deploy)).
 
 ## Make your own pack
 
@@ -145,6 +145,16 @@ You need a Cloudflare account and `npx wrangler login` once.
 Optional: set `site.url` in `pack.yaml` for canonical links and the sitemap; add `routes` in `wrangler.jsonc` for your
 own domain; set `TURNSTILE_SITE_KEY`, `TURNSTILE_HOSTNAMES` and the `TURNSTILE_SECRET` secret to turn on the bot check
 for sign-in and reports; set `ALERT_EMAIL` to get an email when someone reports a problem.
+
+### Tests and a checked deploy
+
+| Command | What it does |
+|---|---|
+| `npm test` | The pack validator's tests (fast, no server). |
+| `npm run e2e` | Starts a local dev server and runs the browser and account tests (`tests/*.e2e.test.mjs`): a student misses questions, sees them in Review, practices the weak skill and redoes them right; parent passwords. Needs Chromium once: `npx playwright-core install chromium`. They skip for a pack whose parents sign in by email code. |
+| `npm run smoke -- <url>` | Checks a running site's accounts with one throwaway family that it deletes again. |
+| `npm run linkcheck -- <url>` | Crawls the sitemap and the links on its pages; fails on any 4xx/5xx. |
+| `npm run ship` | validate → `npm test` → `npm run e2e` → build → `wrangler deploy` → smoke and link check on `site.url` → no `e2e-…@example.com` account left in the live database. Stops at the first failure. `npm run ship -- --check` does the same without build and deploy. |
 
 ## Project layout
 

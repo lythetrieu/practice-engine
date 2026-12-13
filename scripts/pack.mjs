@@ -3,6 +3,7 @@
 //   node scripts/pack.mjs validate [--pack <name|path>] [--all]
 //   node scripts/pack.mjs dev      [--pack <name|path>] [astro dev options]
 //   node scripts/pack.mjs build    [--pack <name|path>]
+//   node scripts/pack.mjs url      [--pack <name|path>]   print the pack's site.url (scripts/ship.mjs checks it after a deploy)
 // The pack is --pack, else the PACK environment variable, else "shsat-sample". `npm run dev -- --pack demo-isee`
 // passes the flag through npm. A build reads only the pack's files: no database, local or remote.
 import { spawn } from 'node:child_process';
@@ -72,6 +73,12 @@ switch (cmd) {
         run('node', [path.join(ROOT, 'scripts', 'build-sw.mjs')], { PACK: dir });
       });
     } else run('astro', [cmd, ...args], { PACK: dir });
+    break;
+  }
+  case 'url': {
+    const r = loadPack(packDir(ROOT, pack));
+    if (!r.ok || !r.pack.config.site?.url) { console.error(`✗ ${pack}: no site.url in pack.yaml`); process.exit(1); }
+    console.log(r.pack.config.site.url.replace(/\/+$/, ''));
     break;
   }
   default:

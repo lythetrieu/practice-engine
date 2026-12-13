@@ -3,6 +3,7 @@
 // mode, with the local database migrated). Each run makes one throwaway account and deletes it at the end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { passwordSignIn, waitUp } from './e2e-lib.mjs';
 
 const BASE = process.env.E2E_BASE;
 const opts = { skip: !BASE && 'set E2E_BASE to run' };
@@ -21,7 +22,9 @@ function client() {
   };
 }
 
-test('parent passwords: sign up, sign in, wrong password, confirm-it’s-you, code sign-in is off', opts, async () => {
+test('parent passwords: sign up, sign in, wrong password, confirm-it’s-you, code sign-in is off', opts, async (t) => {
+  await waitUp(BASE);
+  if (!(await passwordSignIn(BASE))) return t.skip('this pack signs parents in by email code (accounts.parentSignIn)');
   const email = `e2e-${Date.now()}@example.com`, password = 'maple-river-cloud-42';
   const a = client();
   let r = await a('/api/auth/password/', { step: 'signup', email, password: 'short' , parent: true });
