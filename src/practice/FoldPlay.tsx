@@ -88,7 +88,9 @@ export function FoldPlay({ plan }: { plan: FoldPlan }) {
   let caption = '';
   if (ph.kind === 'fold') {
     const k = ph.k, e = ease(Math.max(0, (t - 0.2) / 0.8));
-    shape = W.shapes[k + 1]; flap = W.flaps[k]; s = 1 - 2 * e; line = plan.folds[k].line;
+    // before the flap moves, the whole sheet with the dashed line on it (as in the question's figure)
+    if (e > 0) { shape = W.shapes[k + 1]; flap = W.flaps[k]; s = 1 - 2 * e; } else shape = W.shapes[k];
+    line = plan.folds[k].line;
     caption = n > 1 ? `Fold ${k + 1} of ${n}` : 'Fold the paper';
   } else if (ph.kind === 'punch') {
     shape = W.shapes[n]; holes = W.holes[n]; holeScale = motion ? pop(t) : 1;
@@ -103,7 +105,7 @@ export function FoldPlay({ plan }: { plan: FoldPlan }) {
     holes = W.holes[0];
     caption = `Open: ${many(W.holes[0].length, 'hole')}`;
   }
-  const summary = `Animation: the paper is folded ${n === 1 ? 'once' : `${n} times`}, punched, then opened last fold first. Open, it has ${many(W.holes[0].length, 'hole')}.`;
+  const summary = `Animation: the paper is folded ${n === 1 ? 'once, punched, then opened' : `${n} times, punched, then opened last fold first`}. Open, it has ${many(W.holes[0].length, 'hole')}.`;
 
   const next = () => {
     if (motion) { setAt({ i: 0, t: 0 }); setStarted(true); setPlaying(true); return; }
@@ -113,7 +115,7 @@ export function FoldPlay({ plan }: { plan: FoldPlan }) {
 
   return (
     <figure className="fp" ref={box}>
-      <svg viewBox="0 0 120 120" width="168" height="168" role="img" aria-label={summary}>
+      <svg viewBox="0 0 120 120" width="144" height="144" role="img" aria-label={summary}>
         <defs><clipPath id={clipId}><polygon points={pts(W.shapes[ph.kind === 'fold' || ph.kind === 'unfold' ? ph.k : 0])} /></clipPath></defs>
         <rect x="10" y="10" width="100" height="100" fill="none" stroke={GHOST} strokeWidth="1.2" strokeDasharray="5 4" />
         <polygon points={pts(shape)} fill={PAPER} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
