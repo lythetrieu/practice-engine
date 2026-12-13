@@ -56,6 +56,8 @@
 /* Scrolls sideways when the sections don't fit (6 on a phone). */
 .pa .rv-toggle { display: flex; gap: 2px; padding: 3px; background: var(--surface); border-radius: 999px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .pa .rv-toggle::-webkit-scrollbar { display: none; }
+.pa .rv-skills-top .sp { justify-content: flex-end; }
+.pa .rv-skills-top .sp-menu { left: auto; right: 0; }
 .pa .rv-toggle button { flex: none; white-space: nowrap; min-height: 44px; min-width: 64px; padding: 0 16px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--ink); }
 .pa .rv-toggle button.on { background: var(--primary); color: #FFFFFF; }
 .pa .rv-list { margin: 0; padding: 0; list-style: none; background: #FFFFFF; border: 2px solid var(--line); border-radius: 20px; box-shadow: 0 4px 0 var(--line); overflow: hidden; }

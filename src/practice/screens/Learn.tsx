@@ -5,7 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { needParts } from '../appBank';
 import './Learn.css';
 import { useApp } from '../ctx';
-import { Hud, STAR, useOnInView } from '../ui';
+import { Hud, STAR } from '../ui';
+import { SectionPicker, sectionLine } from '../SectionPicker';
 import { Token, type TokenState } from '../Art';
 import { NODES, NODE_PALETTES, type Part } from '../artdata';
 import { WORLDS, SUBJECTS, SUBJECT_NAME, isSubject, worldCount, chestId, checkId, CHECK_QUESTIONS, XP_PER_CORRECT, type Subject } from '../curriculum';
@@ -126,8 +127,6 @@ export default function Learn() {
     return { subj: s, world: routeWorld ?? nextUp(p, s)?.world.n ?? 1 };
   });
   const { subj, world } = view;
-  const toggleRef = useRef<HTMLDivElement>(null);
-  useOnInView(toggleRef, subj);
   const prevKey = useRef(routeKey);
 
   // both subjects' map stops (the bank comes in parts, appBank.ts; the other subject may still be on its way)
@@ -596,9 +595,7 @@ export default function Learn() {
   return (
     <>
       <header className="ln-head" style={headStyle}>
-        <div role="group" aria-label="Subject" className="ln-toggle" ref={toggleRef}>
-          {SUBJECTS.map((s) => <button key={s} type="button" aria-pressed={subj === s} className={subj === s ? 'on' : ''} onClick={() => pickSubject(s)}>{SUBJECT_NAME[s]}</button>)}
-        </div>
+        <SectionPicker value={subj} onPick={pickSubject} tabsClass="ln-toggle" label="Subject" detail={(s) => sectionLine(p, s)} />
         <Hud />
       </header>
 

@@ -297,3 +297,24 @@
 /* The pack's logo in the sidebar brand (Nav.tsx): an inline SVG, sized like the old favicon image */
 .pa .pa-nav-logo { flex: none; width: 32px; height: 32px; display: inline-flex; }
 .pa .pa-nav-logo svg { width: 100%; height: 100%; }
+
+/* The section switch (SectionPicker.tsx): tabs when they fit, else one button with a dot per section and a list. */
+.pa .sp { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.pa .sp-probe { position: absolute !important; left: 0; top: 0; width: max-content; overflow: visible !important; visibility: hidden; pointer-events: none; }
+.pa .sp-btn { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; min-height: 50px; padding: 4px 12px 4px 18px; border-radius: 999px; background: var(--primary); color: #FFFFFF; border: 0; cursor: pointer; }
+.pa .sp-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.pa .sp-name { font: 700 15px/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.pa .sp-dots { display: flex; align-items: center; gap: 4px; }
+.pa .sp-dots i { width: 6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .42); }
+.pa .sp-dots i.on { width: 14px; background: #FFFFFF; }
+.pa .sp-dots em { margin-left: 4px; font: 700 11px var(--sans); font-style: normal; opacity: .85; }
+.pa .sp-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: max-content; min-width: 250px; max-width: calc(100vw - 32px); padding: 8px; background: #FFFFFF; border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 12px 28px rgba(29, 35, 32, .16); }
+.pa .sp-menu-h { margin: 2px 8px 6px; font: 700 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.pa .sp-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
+.pa .sp-item:hover { background: var(--surface); }
+.pa .sp-item.on { background: var(--ok-tint); color: var(--primary); }
+.pa .sp-n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface); font: 700 13px var(--sans); color: var(--ink); }
+.pa .sp-item.on .sp-n { background: var(--primary); color: #FFFFFF; }
+.pa .sp-item-t { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.pa .sp-item-t b { font: 700 15px var(--sans); }
+.pa .sp-item-t small { font: 400 13px var(--sans); color: var(--muted); }
