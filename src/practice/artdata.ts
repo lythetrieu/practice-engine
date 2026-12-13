@@ -14,6 +14,8 @@ export interface BadgeArt {
   id: string; name: string; how: string; category: 'milestone' | 'streak' | 'world' | 'skill' | 'section'; palette: Palette; parts: Part[];
   /** Drawn over the frame (badgeset.ts); with a label it is drawn smaller, above the label's pill. */
   icon?: Part[]; label?: string;
+  /** Stars over the frame (a section's Master badge): they twinkle one after another. */
+  crown?: Part[];
   /** "3 of 7 days" and "4 more days to go!" on Me: [singular, plural] and [singular, plural, ending]. */
   unit?: [string, string]; more?: [string, string, string];
 }

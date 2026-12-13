@@ -131,7 +131,7 @@ function BadgeSheet({ r, onClose }: { r: Row; onClose: () => void }) {
           </>
         ) : null}
         <span className="me-bigart fx-pop" style={{ animationDelay: '140ms' }}>
-          <BadgeArt id={r.id} earned={r.earned} size={140} />
+          <BadgeArt id={r.id} earned={r.earned} size={140} motion="show" />
           {!r.earned ? <Lock size={36} className="me-biglock" /> : null}
         </span>
       </div>
@@ -341,7 +341,7 @@ function BadgesSheet({ rows, onOpen, onClose }: { rows: Row[]; onOpen: (id: stri
                     {r.earned ? (
                       <>
                         <span className="me-disc" aria-hidden="true" style={{ background: d.bg, boxShadow: `inset 0 0 0 2.5px ${d.line}` }} />
-                        <BadgeArt id={r.id} earned size={52} className="me-abs me-art-e" />
+                        <BadgeArt id={r.id} earned size={52} className="me-abs me-art-e" motion="shine" />
                       </>
                     ) : (
                       <>
@@ -381,7 +381,7 @@ function MiniBadge({ r, onOpen }: { r: Row; onOpen: () => void }) {
     <button type="button" className="me-mini" aria-haspopup="dialog" aria-label={r.earned ? `${r.name}, earned ${r.date}` : `${r.name}, ${r.long}`} onClick={onOpen}>
       <span className="me-art">
         {r.earned ? (
-          <><span className="me-disc" aria-hidden="true" style={{ background: d.bg, boxShadow: `inset 0 0 0 2.5px ${d.line}` }} /><BadgeArt id={r.id} earned size={52} className="me-abs me-art-e" /></>
+          <><span className="me-disc" aria-hidden="true" style={{ background: d.bg, boxShadow: `inset 0 0 0 2.5px ${d.line}` }} /><BadgeArt id={r.id} earned size={52} className="me-abs me-art-e" motion="shine" /></>
         ) : (
           <>
             <svg width="58" height="58" viewBox="0 0 58 58" aria-hidden="true" className="me-abs me-ringbox" style={{ left: 0, top: 0 }}>

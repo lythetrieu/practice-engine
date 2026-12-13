@@ -190,6 +190,19 @@
 @keyframes fxFillA { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fxFillB { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* badge motion (Art.tsx BadgeArt): a glint crosses an earned badge, a Master's stars twinkle, the number pill pops in */
+.pa .pa-glint { opacity: 0; transform: translateX(0) skewX(-18deg); animation: paGlint 7s ease-in-out infinite backwards; }
+@keyframes paGlint {
+  0% { opacity: 0; transform: translateX(0) skewX(-18deg); }
+  2% { opacity: .5; }
+  14% { opacity: .5; transform: translateX(190px) skewX(-18deg); }
+  15%, 100% { opacity: 0; transform: translateX(190px) skewX(-18deg); }
+}
+.pa .pa-bstar { transform-box: fill-box; transform-origin: center; animation: paStar 2.4s ease-in-out infinite backwards; }
+@keyframes paStar { 0%, 70%, 100% { transform: scale(1) rotate(0); } 82% { transform: scale(1.3) rotate(18deg); } }
+.pa .pa-bpill { transform-box: fill-box; transform-origin: center; animation: paPill .5s cubic-bezier(.34, 1.56, .64, 1) .6s backwards; }
+@keyframes paPill { from { transform: scale(0); } to { transform: scale(1); } }
+
 /* motion off (Me > Settings) and reduced motion */
 .pa.still *, .pa.still *::before, .pa.still *::after { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {

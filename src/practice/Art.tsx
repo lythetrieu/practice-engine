@@ -1,4 +1,5 @@
 // Draws a badge emblem or a Learn-path level token from the path lists in artdata.ts.
+import { useId } from 'react';
 import { BADGES, BADGE_LOCKED, NODES, NODE_PALETTES, type Part, type Palette } from './artdata';
 
 const FIXED: Record<string, string> = { white: '#FFFFFF', shadow: 'rgba(29,35,32,.16)', none: 'none' };
@@ -18,17 +19,41 @@ function Paths({ parts, pal }: { parts: Part[]; pal: Palette }) {
 
 export const BADGE_BY_ID = Object.fromEntries(BADGES.map((b) => [b.id, b]));
 
-export function BadgeArt({ id, earned, size = 60, className }: { id: string; earned: boolean; size?: number; className?: string }) {
+/** motion: 'shine' (an earned badge in a list: a glint crosses it now and then, a Master's stars twinkle) or 'show'
+    (the big badge on its own sheet or the unlock card: the same, and the number pill pops in). Locked badges stay still;
+    motion off and reduced motion stop it all (app.css). */
+export function BadgeArt({ id, earned, size = 60, className, motion }: { id: string; earned: boolean; size?: number; className?: string; motion?: 'shine' | 'show' }) {
+  const clip = 'bg' + useId().replace(/[^A-Za-z0-9_-]/g, '');
   const b = BADGE_BY_ID[id];
   if (!b) return null;
   const pal = earned ? b.palette : BADGE_LOCKED;
+  const live = earned && !!motion;
+  const face = b.parts.find((x) => x[1] === 'main');
+  // badges do not glint all at once: each one waits its own share of the 7-second cycle
+  const wait = [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 7000, 0);
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" className={className}>
       <Paths parts={b.parts} pal={pal} />
       {b.icon ? (
         b.label ? <g transform="translate(60 45) scale(.7) translate(-60 -54)"><Paths parts={b.icon} pal={pal} /></g> : <Paths parts={b.icon} pal={pal} />
       ) : null}
-      {b.label ? <Label text={b.label} pal={pal} /> : null}
+      {b.label ? (
+        <g className={live && motion === 'show' ? 'pa-bpill' : undefined}><Label text={b.label} pal={pal} /></g>
+      ) : null}
+      {b.crown ? b.crown.map((part, i) => (
+        <g key={i} className={live ? 'pa-bstar' : undefined} style={live ? { animationDelay: `${i * 400 + (motion === 'show' ? 700 : 0)}ms` } : undefined}>
+          <Paths parts={[part]} pal={pal} />
+        </g>
+      )) : null}
+      {live && face ? (
+        <>
+          <clipPath id={clip}><path d={face[0]} /></clipPath>
+          <g clipPath={`url(#${clip})`}>
+            <rect className="pa-glint" x="-50" y="-20" width="28" height="160" fill="#FFFFFF"
+              style={{ animationDelay: `${motion === 'show' ? 900 : wait}ms` }} />
+          </g>
+        </>
+      ) : null}
     </svg>
   );
 }

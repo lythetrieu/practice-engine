@@ -401,7 +401,7 @@ function Unlock({ id, onClose, onSee }: { id: string; onClose: () => void; onSee
               </svg>
             </span>
           </span>
-          <span className="cp-ubadge" style={{ animationDelay: '200ms' }}><BadgeArt id={id} earned size={150} /></span>
+          <span className="cp-ubadge" style={{ animationDelay: '200ms' }}><BadgeArt id={id} earned size={150} motion="show" /></span>
           {Array.from({ length: 8 }, (_, i) => {
             const size = i % 2 ? 12 : 16;
             const R = i % 2 ? 84 : 94;

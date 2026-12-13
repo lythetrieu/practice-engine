@@ -462,7 +462,7 @@ export default function ProgressScreen() {
           <ul className="pg-agrid">
             {BADGES.map((b) => (
               <li key={b.id} className={p.badges[b.id] ? 'got' : 'todo'}>
-                <BadgeArt id={b.id} earned={!!p.badges[b.id]} size={64} />
+                <BadgeArt id={b.id} earned={!!p.badges[b.id]} size={64} motion="shine" />
                 <b>{b.name}</b>
                 <span>{p.badges[b.id] ? `Earned ${shortDay(p.badges[b.id])}` : b.how}</span>
               </li>

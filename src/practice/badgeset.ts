@@ -163,7 +163,7 @@ export function moreBadges(base: BadgeArt[]): BadgeArt[] {
     out.push({ id: `sec-${s.id}-start`, name: `${short} Starter`, how: `Finish your first ${s.name} level.`, category: 'section', palette: PAL.start,
       parts: SECTION_FRAME, icon: ic, unit: ['level', 'levels'] });
     out.push({ id: `sec-${s.id}-master`, name: `${short} Master`, how: `Finish every ${s.name} level and unit check.`, category: 'section', palette: PAL.master,
-      parts: [...SECTION_FRAME, ...CROWN], icon: ic, unit: ['step', 'steps'], more: ['step', 'steps', 'to go!'] });
+      parts: SECTION_FRAME, crown: CROWN, icon: ic, unit: ['step', 'steps'], more: ['step', 'steps', 'to go!'] });
   });
   return out;
 }
