@@ -15,6 +15,12 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'a date like "2026-11-14"');
 const letter = z.union([z.string().regex(/^[A-Fa-f]$/, 'a letter A–F'), z.number().int().min(0).max(5)]);
 const pt = z.tuple([z.number(), z.number()]);
 const grid = z.object({ xmin: z.number(), xmax: z.number(), ymin: z.number(), ymax: z.number() }).strict();
+/** A paper-folding question's folds and punch (src/pack/fold.mjs): the explanation plays them as an animation.
+    The sheet is 100 x 100, (0,0) at the top left. A fold lays the side away from `keep` onto the side with `keep`. */
+const foldPlan = z.object({
+  folds: z.array(z.object({ line: z.tuple([pt, pt]), keep: pt }).strict()).min(1).max(4),
+  punch: z.array(z.object({ x: z.number(), y: z.number(), shape: z.enum(['circle', 'square', 'triangle']).optional(), dir: pt.optional() }).strict()).min(1).max(8),
+}).strict();
 const dataTable = z.object({ caption: z.string().optional(), cols: z.array(z.string()).min(1), rows: z.array(z.array(z.string())).min(1) }).strict();
 
 // ---------------------------------------------------------------- pack.yaml
@@ -196,6 +202,7 @@ const common = (teach) => ({
   box: z.string().optional(),                 // a sentence shown above the choices; [u]…[/u] underlines
   figure: z.string().optional(),              // an .svg file inside the pack
   table: dataTable.optional(),
+  fold: foldPlan.optional(),                  // paper folding: the explanation animates the folds, the punch and the unfolding
   html: z.boolean().optional(),               // the prompt uses <b> <i> <u> <sub> <sup> <br>
   graded: z.boolean().optional(),             // false: not scored (warm-ups)
 });

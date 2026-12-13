@@ -29,7 +29,12 @@ interface Base {
   /** A figure (one SVG, checked by bankcheck.js) and a data table shown under the prompt. */
   fig?: string;
   tbl?: { caption?: string; cols: string[]; rows: string[][] };
+  /** Paper folding: the folds and the punch (src/pack/fold.mjs), played as an animation under the explanation. */
+  fold?: FoldPlan;
 }
+
+export interface FoldHole { x: number; y: number; shape?: 'circle' | 'square' | 'triangle'; dir?: [number, number] }
+export interface FoldPlan { folds: { line: [[number, number], [number, number]]; keep: [number, number] }[]; punch: FoldHole[] }
 
 /** Slide to guess first, then see the real value. */
 export interface EstimateStep extends Base { kind: 'estimate'; min: number; max: number; step: number; prefix?: string; suffix?: string; answer: number; close: number }

@@ -4,6 +4,7 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
+import { workFold } from './fold.mjs';
 import { FORMATS, configSchema, curriculumSchema, formsSchema, pageSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
 
 const LETTERS = 'ABCDEF';
@@ -198,6 +199,10 @@ export function loadPack(dir) {
       else optFigs = qn.choiceFigures.map(svgFile);
     }
     if (qn.html) htmlProblems(qn.prompt).forEach((m) => fail(`prompt: ${m}`));
+    if (qn.fold) {
+      workFold(qn.fold).problems.forEach((m) => fail(`fold: ${m}`));
+      qn.fold.punch.forEach((h, i) => { if ((h.shape === 'triangle') !== !!h.dir) fail(`fold: punch ${i + 1}: a triangle needs dir (the way it points), other holes none`); });
+    }
     const step = toStep(qn, fail);
     if (errors.length > before || !step) return null;
     if (fig) step.fig = fig;
@@ -414,7 +419,7 @@ export function toStep(q, fail) {
   const base = {
     id: q.id, stage: 'practice', prompt: q.prompt, exp: q.explanation,
     ...(q.hint ? { hint: q.hint } : {}), ...(q.html ? { html: true } : {}), ...(q.box ? { box: q.box } : {}),
-    ...(q.table ? { tbl: q.table } : {}), ...(q.passage ? { pid: q.passage } : {}), ...(q.graded === false ? { graded: false } : {}),
+    ...(q.table ? { tbl: q.table } : {}), ...(q.fold ? { fold: q.fold } : {}), ...(q.passage ? { pid: q.passage } : {}), ...(q.graded === false ? { graded: false } : {}),
   };
   const choice = (a, n, what = 'answer') => {
     const i = indexOf(a, n);

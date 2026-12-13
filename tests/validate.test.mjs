@@ -6,6 +6,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { workFold } from '../src/pack/fold.mjs';
 import { formatProblems, htmlProblems, loadPack, numberOf, packDir, scopeSvgIds, svgProblems } from '../src/pack/load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -382,4 +383,45 @@ test('accounts.parentSignIn: email codes by default, "password" when asked, anyt
   assert.equal(pw.pack.config.accounts.parentSignIn, 'password');
   const bad = mutate((d) => rewrite(d, 'pack.yaml', (s) => `${s}\naccounts: { parentSignIn: sms }\n`));
   assert.equal(bad.ok, false);
+});
+
+// ---------------------------------------------------------------- paper folding (src/pack/fold.mjs)
+
+test('workFold: a half fold, a punch, and the hole mirrored back when it opens', () => {
+  const w = workFold({ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 70, y: 30 }] });
+  assert.deepEqual(w.problems, []);
+  assert.equal(w.shapes.length, 2);
+  assert.ok(w.shapes[1].every(([x]) => x >= 50 - 1e-9));                 // the right half stays
+  assert.deepEqual(w.holes[0].map((h) => [Math.round(h.x), Math.round(h.y)]).sort(), [[30, 30], [70, 30]]);
+});
+
+test('workFold: two folds give 4 holes; a hole the flap did not cover stays single', () => {
+  const two = workFold({ folds: [{ line: [[0, 0], [100, 100]], keep: [70, 30] }, { line: [[100, 0], [0, 100]], keep: [80, 50] }], punch: [{ x: 90, y: 50 }] });
+  assert.deepEqual(two.problems, []);
+  assert.equal(two.holes[0].length, 4);
+  // a strip fold: the top quarter folds onto the next quarter; a hole low on the sheet is punched through one layer
+  const strip = workFold({ folds: [{ line: [[-1, 25], [101, 25]], keep: [50, 60] }], punch: [{ x: 50, y: 40 }, { x: 50, y: 80 }] });
+  assert.deepEqual(strip.problems, []);
+  assert.deepEqual(strip.holes[0].map((h) => Math.round(h.y)).sort((a, b) => a - b), [10, 40, 80]);
+  // a triangle turns over with its fold
+  const tri = workFold({ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 70, y: 30, shape: 'triangle', dir: [1, 0] }] });
+  assert.deepEqual(tri.holes[0][1].dir.map(Math.round), [-1, 0]);
+});
+
+test('workFold: a punch off the folded sheet, a flap bigger than its landing, and a line off the sheet are problems', () => {
+  assert.match(workFold({ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 20, y: 20 }] }).problems.join(), /punch 1/);
+  assert.match(workFold({ folds: [{ line: [[-1, 75], [101, 75]], keep: [50, 90] }], punch: [{ x: 50, y: 90 }] }).problems.join(), /bigger than the part it lands on/);
+  assert.match(workFold({ folds: [{ line: [[120, -1], [120, 101]], keep: [50, 50] }], punch: [{ x: 50, y: 50 }] }).problems.join(), /does not cross the sheet/);
+});
+
+const withFold = (fold) => (s) => s.replace('  answer: B\n', `  answer: B\n  fold: ${fold}\n`);
+
+test('fold: a good plan rides on the step; a bad one is an error naming the fold', () => {
+  const ok = mutate((d) => rewrite(d, 'questions/math.yaml', withFold('{ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 70, y: 30 }] }')));
+  assert.equal(ok.ok, true, formatProblems(ok.errors));
+  assert.equal(ok.bank.items.find((x) => x.id === 't-add-1').step.fold.folds.length, 1);
+  const off = mutate((d) => rewrite(d, 'questions/math.yaml', withFold('{ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 20, y: 30 }] }')));
+  assert.match(off.errors.map((e) => e.message).join('\n'), /fold: punch 1/);
+  const tri = mutate((d) => rewrite(d, 'questions/math.yaml', withFold('{ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 70, y: 30, shape: triangle }] }')));
+  assert.match(tri.errors.map((e) => e.message).join('\n'), /a triangle needs dir/);
 });

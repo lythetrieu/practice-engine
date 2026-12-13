@@ -13,6 +13,7 @@ import { LESSONS } from '../curriculum';
 import { stepKey, LEVEL_OF, passageOf, stepById, stopItems } from '../levels/index';
 import type { BankPassage } from '../levels/fromBank';
 import { saveInProgress, today, passNeed, type Answer, type InProgress } from '../store';
+import { FoldPlay } from '../FoldPlay';
 import { NumberLine, PlotGrid, SpotGrid, TransformGrid, SolutionSet } from './LevelGraph';
 import { hintBudget, stopOfKey, mastery, rawId, addToPlan } from '../tutor/model';
 import type { More } from '../tutor/pick';
@@ -466,6 +467,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
               {graded && !right && S.kind === 'mc' ? <p className="lv-rightis"><b>Correct answer: {letterOf(S.ans, i)}</b></p> : null}
               {wrongNote(S, ans, right) ? <p className="lv-wrong"><b>Why not that one:</b> {wrongNote(S, ans, right)}</p> : null}
               <Explain key={key} text={explainFor(S, ans, right)} />
+              {S.fold ? <FoldPlay key={'fold' + key} plan={S.fold} /> : null}
               {graded && !right && run.mode !== 'demo' && run.mode !== 'placement' ? <p className="ls-saved lv-saved">{run.mode === 'review' ? 'Still in Review' : 'Saved to Review'}</p> : null}
               {tStep ? (
                 <TutorAsk key={key} item={S.id} step={tStep} right={right} explanation={explainFor(S, ans, right)} askN={askN} ctx={tCtx} onAction={pipAct} similarOk={!!similarKey} />
@@ -775,6 +777,7 @@ function Reflect({ s, a, set, checked }: ActProps<ReflectStep>) {
         {ans ? <p className="lv-lookback-ans"><b>Answer:</b> {ans}</p> : null}
         {o.kind === 'mc' && o.optFigs?.[o.ans] ? <div className="lv-fig lv-lookback-fig" role="img" aria-label={o.opts[o.ans]} dangerouslySetInnerHTML={{ __html: o.optFigs[o.ans] }} /> : null}
         <p className="lv-lookback-why">{plainExp(o.exp, o)}</p>
+        {o.fold ? <FoldPlay plan={o.fold} /> : null}
       </div>
       <div className="ls-choices lv-reflect" role="group" aria-label="What tripped you up?">
         {s.opts.map((t, k) => (

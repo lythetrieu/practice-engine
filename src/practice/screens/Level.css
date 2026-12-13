@@ -424,6 +424,13 @@
 @media (prefers-reduced-motion: reduce) { .pa .lv-run, .pa .lv-reveal { animation: none; } }
 .pa .still .lv-run, .pa .still .lv-reveal { animation: none; }
 /* The answer sheet, short first (2026-10-27): the key line, then the rest on request; older hints folded */
+/* Paper folding: the folds, the punch and the unfolding, played under the explanation (FoldPlay.tsx). */
+.pa .fp { margin: 10px 0 4px; display: flex; align-items: center; gap: 14px; }
+.pa .fp svg { flex: none; background: #FFFFFF; border: 1.5px solid var(--line); border-radius: 12px; }
+.pa .fp figcaption { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.pa .fp-cap { font: 700 15px/1.35 var(--sans); color: var(--ink); min-height: 2.7em; }
+.pa .fp-btn { border: 2px solid var(--line); border-bottom-width: 4px; background: #FFFFFF; border-radius: 12px; padding: 7px 14px; font: 700 14px var(--sans); color: var(--primary); cursor: pointer; }
+@media (max-width: 360px) { .pa .fp { flex-direction: column; align-items: flex-start; } }
 .pa .lv-explain { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .pa .lv-more { position: relative; border: 0; background: none; padding: 0; font: 700 15px var(--sans); color: var(--primary); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .pa .lv-more::after { content: ""; position: absolute; inset: -10px -6px; }

@@ -750,6 +750,14 @@ One right answer out of 2 to 6 choices.
   (figure matrices, paper folding). The list must be exactly as long as `choices`. Each file follows the figure rules.
   The choice's text stays and is read out as the picture's description, so write it as alt text ("a white pentagon").
   Picture choices sit as tiles: three in a row on a phone, all in one row on a wider screen.
+- `fold` (optional, paper folding): the folds and the punch, so the explanation can play them as an animation (the
+  sheet folds, the punch goes through, the folds open last first and each covered hole gets its mirror partner). The
+  sheet is 100 by 100 with (0, 0) at the top left. Each fold has a `line` (two points on it, which may lie off the
+  sheet) and a `keep` point on the side that stays put; the other side folds over onto it. `punch` lists the holes on
+  the folded sheet: `x`, `y`, and `shape` (`circle`, the default, `square`, or `triangle` with `dir`, the way it
+  points). The validator checks that every fold crosses the sheet, that the part folding over fits on the part it
+  lands on, and that every hole is on the folded sheet.
+  `fold: { folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 70, y: 30 }] }`
 - `whyWrong` (optional): one line per choice, in the same order. **Put `null` at the right answer's line.** The list must be exactly as long as `choices`. If the right answer's line is not `null`, or the count is off, the validator says so. The student sees the line for the choice they picked, after a wrong answer. Writing a `whyWrong` for every mc question is the best thing you can do for learning.
 
 ### multi: choose all that apply
