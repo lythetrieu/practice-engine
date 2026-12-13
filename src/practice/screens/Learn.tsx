@@ -19,7 +19,7 @@ import { isBankLevel, stopItems } from '../levels';
 import { mastery, MASTERY_LABEL, openPlan } from '../tutor/model';
 import { skillRound, skillId, placementId } from '../tutor/pick';
 import { dayLabel } from './TutorResult';
-import { ParkMap, BridgeMap, FogClouds, PARK_SPOTS, BRIDGE_SPOTS, trailPath } from './LearnMaps';
+import { WorldMap, FogClouds, SCENES, PARK_SPOTS, BRIDGE_SPOTS, trailPath } from './LearnMaps';
 
 const MAP_W = 390;
 const MAP_H = 696;
@@ -218,7 +218,8 @@ export default function Learn() {
   // ---- the 7 stops of this world, from the saved progress ----
   const wd = WORLDS[subj][world - 1];
   const wOpen = worldOpen(p, subj, world);
-  const park = world % 2 === 1;
+  const scene = SCENES[wd.scene] ? wd.scene : 'park';
+  const park = SCENES[scene].road === 'park';
   // The drawn road has 7 spots; a world with fewer stops spreads them along it (first and last spot always used).
   const allSpots = park ? PARK_SPOTS : BRIDGE_SPOTS;
   const nStops = WORLDS[subj][world - 1].lessons.length + 2;
@@ -246,8 +247,8 @@ export default function Learn() {
   });
   const firstOpen = stops.findIndex((s) => s.state !== 'done');
   const doneCount = stops.filter((s) => s.state === 'done').length;
-  const trail = wOpen && doneCount > 0 ? trailPath(park, spotAt(firstOpen < 0 ? nStops - 1 : firstOpen)) : '';
-  const mapBg = park ? 'var(--frame)' : wOpen ? '#E1E5DC' : '#E9ECE5';
+  const trail = wOpen && doneCount > 0 ? trailPath(SCENES[scene].road, spotAt(firstOpen < 0 ? nStops - 1 : firstOpen)) : '';
+  const mapBg = SCENES[scene].bg;
 
   // ---- closing things ----
   const closeAll = useCallback(() => { setPop(null); setTipOpen(false); setMore(false); }, []);
@@ -609,7 +610,7 @@ export default function Learn() {
               {wide ? null : banner}
 
               <div className={'ln-page ' + slideCls} key={subj + '-' + world}>
-                {park ? <ParkMap trail={trail} /> : <BridgeMap fog={!wOpen} trail={trail} />}
+                <WorldMap scene={scene} trail={trail} fog={!wOpen} />
 
                 {anyOpen ? (
                   <button type="button" tabIndex={-1} className="ln-scrim" onClick={closeAll} aria-label={pop ? 'Close card' : 'Close tip'} />

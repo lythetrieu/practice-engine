@@ -34,7 +34,8 @@ export interface PackConfig {
   site: { url?: string; title: string; description: string; heroTitle: string; heroText: string; features: { title: string; text: string; icon?: string }[]; faq: { q: string; a: string }[]; disclaimer: string; noindex: boolean; ctaLabel: string; steps: { title: string; text: string }[]; showcase?: string };
 }
 export interface PackLesson { id: string; section: string; world: number; level: number; title: string; skills: string[]; icon?: string }
-export interface PackWorld { section: string; n: number; name: string; unit: string; lessons: PackLesson[] }
+export type SceneId = 'park' | 'river' | 'forest' | 'town' | 'beach' | 'harbor' | 'mountains' | 'garden' | 'plaza' | 'library' | 'notebook' | 'paper';
+export interface PackWorld { section: string; n: number; name: string; unit: string; scene: SceneId; lessons: PackLesson[] }
 export interface Pack {
   config: PackConfig;
   /** The logo, an SVG document checked by the validator. */

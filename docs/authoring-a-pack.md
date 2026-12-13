@@ -517,6 +517,7 @@ World fields:
 | `section` | yes | A section id. |
 | `name` | yes | The world's name. |
 | `unit` | no | A line under the name, such as the topic of the unit. |
+| `scene` | no | The map's scenery: `park`, `river`, `forest`, `town`, `beach`, `harbor`, `mountains`, `garden`, `plaza`, `library`, `notebook` or `paper`. Leave it out and each world takes the next one in that order, so neighbouring worlds look different. Pick one that fits the world's name. |
 | `lessons` | yes, 1 to 5 | The lessons, in order. |
 
 Lesson fields:

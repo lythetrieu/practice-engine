@@ -8,6 +8,7 @@ export type StopKind = 'lesson' | 'chest' | 'check';
 
 import { pack, config, sectionShort } from '../pack';
 import { ICONS } from './artdata';
+import type { SceneId } from '../pack/types';
 
 export interface Lesson {
   id: string;          // stable key in saved progress: "math-1-3"
@@ -24,6 +25,7 @@ export interface World {
   n: number;
   name: string;
   unit: string;        // shown under the world name
+  scene: SceneId;      // the map's scenery (screens/LearnMaps.tsx)
   lessons: Lesson[];
 }
 
@@ -39,7 +41,7 @@ for (const w of pack.worlds) {
     LESSONS[lesson.id] = lesson;
     return lesson;
   });
-  WORLDS[w.section].push({ subject: w.section, n: w.n, name: w.name, unit: w.unit, lessons });
+  WORLDS[w.section].push({ subject: w.section, n: w.n, name: w.name, unit: w.unit, scene: w.scene, lessons });
 }
 
 export const worldCount = (s: Subject) => WORLDS[s]?.length ?? 0;

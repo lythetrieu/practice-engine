@@ -7,6 +7,9 @@ import { z } from 'zod';
 /** Question types the engine can play. A pack lists the ones its exam uses in `formats`. */
 export const FORMATS = ['mc', 'multi', 'typed', 'inline', 'fill', 'classify', 'order', 'hot', 'numline', 'plot', 'mistake', 'table', 'estimate'];
 
+/** Map scenes a world can use (src/practice/screens/LearnMaps.tsx). A world without one gets the next in this order. */
+export const SCENES = ['park', 'river', 'forest', 'town', 'beach', 'harbor', 'mountains', 'garden', 'plaza', 'library', 'notebook', 'paper'];
+
 const id = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/, 'use letters, digits, ".", "-" or "_" (no spaces)');
 const text = z.string().trim().min(1, 'must not be empty');
 const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'a color like "#1E4D3A"');
@@ -245,6 +248,7 @@ export const curriculumSchema = z.object({
     section: id,
     name: text,
     unit: z.string().default(''),
+    scene: z.enum(SCENES).optional(),          // the map's scenery (default: the next scene in SCENES order)
     lessons: z.array(z.object({
       title: text,
       skills: z.array(id).min(1),

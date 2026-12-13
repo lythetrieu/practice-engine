@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { workFold } from './fold.mjs';
-import { FORMATS, configSchema, curriculumSchema, formsSchema, pageSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
+import { FORMATS, SCENES, configSchema, curriculumSchema, formsSchema, pageSchema, passageSchema, questionSchema, skillsSchema } from './schema.mjs';
 
 const LETTERS = 'ABCDEF';
 
@@ -250,7 +250,7 @@ export function loadPack(dir) {
       }
       return { id: lid, section: wd.section, world: n, level: li + 1, title: ls.title, skills: ls.skills, ...(ls.icon ? { icon: ls.icon } : {}) };
     });
-    worlds.push({ section: wd.section, n, name: wd.name, unit: wd.unit, lessons });
+    worlds.push({ section: wd.section, n, name: wd.name, unit: wd.unit, scene: wd.scene ?? SCENES[wi % SCENES.length], lessons });
   });
 
   // ---- full test: blueprints name skills of their own section and fit the section's size

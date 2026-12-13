@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { workFold } from '../src/pack/fold.mjs';
+import { SCENES } from '../src/pack/schema.mjs';
 import { formatProblems, htmlProblems, loadPack, numberOf, packDir, scopeSvgIds, svgProblems } from '../src/pack/load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -424,4 +425,14 @@ test('fold: a good plan rides on the step; a bad one is an error naming the fold
   assert.match(off.errors.map((e) => e.message).join('\n'), /fold: punch 1/);
   const tri = mutate((d) => rewrite(d, 'questions/math.yaml', withFold('{ folds: [{ line: [[50, -1], [50, 101]], keep: [75, 50] }], punch: [{ x: 70, y: 30, shape: triangle }] }')));
   assert.match(tri.errors.map((e) => e.message).join('\n'), /a triangle needs dir/);
+});
+
+test('worlds: a scene can be named; without one each world gets the next scene in turn; an unknown scene is an error', () => {
+  const plain = loadPack(fixture('valid-pack'));
+  assert.deepEqual(plain.pack.worlds.map((w) => w.scene), plain.pack.worlds.map((_, i) => SCENES[i % SCENES.length]));
+  const named = mutate((d) => rewrite(d, 'curriculum.yaml', (s) => s.replace(/(\n {4}name: [^\n]+\n)/, '$1    scene: harbor\n')));
+  assert.equal(named.ok, true, formatProblems(named.errors));
+  assert.equal(named.pack.worlds[0].scene, 'harbor');
+  const bad = mutate((d) => rewrite(d, 'curriculum.yaml', (s) => s.replace(/(\n {4}name: [^\n]+\n)/, '$1    scene: moon\n')));
+  assert.equal(bad.ok, false);
 });
