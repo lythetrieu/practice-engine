@@ -3,24 +3,12 @@
 // mode, with the local database migrated). Each run makes one throwaway account and deletes it at the end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { passwordSignIn, waitUp } from './e2e-lib.mjs';
+import { client as libClient, passwordSignIn, waitUp } from './e2e-lib.mjs';
 
 const BASE = process.env.E2E_BASE;
-const opts = { skip: !BASE && 'set E2E_BASE to run' };
+const opts = { skip: !BASE && 'set E2E_BASE to run', timeout: 300_000 };
 
-function client() {
-  const jar = new Map();
-  return async (path, body, method = 'POST') => {
-    const r = await fetch(BASE + path, {
-      method,
-      headers: { 'content-type': 'application/json', origin: BASE, cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') },
-      body: method === 'POST' ? JSON.stringify(body ?? {}) : undefined,
-      redirect: 'manual',
-    });
-    for (const c of r.headers.getSetCookie()) { const [kv] = c.split(';'); const i = kv.indexOf('='); const v = kv.slice(i + 1); v ? jar.set(kv.slice(0, i), v) : jar.delete(kv.slice(0, i)); }
-    return { status: r.status, body: await r.json().catch(() => ({})) };
-  };
-}
+const client = () => libClient(BASE);
 
 test('parent passwords: sign up, sign in, wrong password, confirm-it’s-you, code sign-in is off', opts, async (t) => {
   await waitUp(BASE);

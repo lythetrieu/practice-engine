@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { family, passwordSignIn, waitUp } from './e2e-lib.mjs';
 
 const BASE = process.env.E2E_BASE;
-const opts = { skip: !BASE && 'set E2E_BASE to run (or: npm run e2e)', timeout: 240_000 };
+const opts = { skip: !BASE && 'set E2E_BASE to run (or: npm run e2e)', timeout: 400_000 };
 
 /** The question on screen, as a key that is the same when it comes back in a redo: its choices' text. */
 const keyOf = (pg) => pg.locator('.ls-choice').evaluateAll((a) => a.map((x) => x.innerText.replace(/\s+/g, ' ').trim()).join(' | '));

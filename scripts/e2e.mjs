@@ -4,6 +4,7 @@
 //   E2E_BASE=http://… npm run e2e    runs against a site that is already up instead
 // Needs Chromium for playwright-core once: npx playwright-core install chromium
 import { spawnSync, spawn } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +27,11 @@ if (!base) {
   console.log(`dev server ${base} (pid ${pid})`);
 }
 
+// The admin-invitation test needs an admin email: the first of ADMIN_EMAILS in wrangler.jsonc, unless E2E_ADMIN is set.
+const wr = path.join(ROOT, 'wrangler.jsonc');
+const admin = process.env.E2E_ADMIN || (existsSync(wr) && readFileSync(wr, 'utf8').match(/"ADMIN_EMAILS"\s*:\s*"([^",]*)/)?.[1].trim()) || '';
+
 const files = ['tests/parent-password.e2e.test.mjs', 'tests/student-flow.e2e.test.mjs'];
-const r = sh(process.execPath, ['--test', '--test-concurrency=1', ...files], { env: { ...process.env, E2E_BASE: base } });
+const r = sh(process.execPath, ['--test', '--test-concurrency=1', ...files], { env: { ...process.env, E2E_BASE: base, ...(admin ? { E2E_ADMIN: admin } : {}) } });
 if (pid) try { process.kill(pid); } catch { /* already gone */ }
 process.exit(r.status ?? 1);

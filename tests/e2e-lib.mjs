@@ -2,9 +2,11 @@
 // throwaway parent + child account. Every account they make uses an e2e-…@example.com address, so a leftover one is
 // easy to find and remove.
 
+// A 429 ("Too many tries": the sign-in rate limit, 10 a minute) is waited out and tried again, so a run of several
+// tests does not fail on the limit itself.
 export function client(base) {
   const jar = new Map();
-  const call = async (path, body, method = 'POST') => {
+  const call = async (path, body, method = 'POST', tries = 3) => {
     const r = await fetch(base + path, {
       method,
       redirect: 'manual',
@@ -14,6 +16,10 @@ export function client(base) {
     for (const c of r.headers.getSetCookie()) {
       const [kv] = c.split(';'); const i = kv.indexOf('='); const v = kv.slice(i + 1);
       if (v) jar.set(kv.slice(0, i), v); else jar.delete(kv.slice(0, i));
+    }
+    if (r.status === 429 && tries > 1) {
+      await new Promise((z) => setTimeout(z, 61_000));
+      return call(path, body, method, tries - 1);
     }
     return { status: r.status, body: await r.json().catch(() => ({})) };
   };
@@ -51,6 +57,6 @@ export async function waitUp(base, seconds = 60) {
 
 /** True when the site's parents sign in with a password (pack.yaml accounts.parentSignIn: password): family() needs it. */
 export async function passwordSignIn(base) {
-  const r = await fetch(base + '/api/auth/password/', { method: 'POST', headers: { 'content-type': 'application/json', origin: base }, body: '{}' });
+  const r = await client(base)('/api/auth/password/', {});
   return r.status !== 404;
 }
