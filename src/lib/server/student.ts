@@ -1,4 +1,4 @@
-/* Student logins (owner decisions, 2026-10-08). The parent gives each child a username and password; the
+/* Student logins. The parent gives each child a username and password; the
    child signs in by themselves on any device and sees only their own practice: no email, no payments,
    no siblings. Only the parent can set or change them, and a change signs the child out everywhere.
    - Usernames: 4 to 24 characters, a letter first, then letters, digits, dots, dashes or underscores;

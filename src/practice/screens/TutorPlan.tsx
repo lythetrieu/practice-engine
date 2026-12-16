@@ -1,4 +1,4 @@
-// "Your plan" on Home (TUTOR_PLAN.md): what the tutor suggests next, in order. Set a goal, find a starting point
+// "Your plan" on Home: what the tutor suggests next, in order. Set a goal, find a starting point
 // (placement check), close the gaps checks found, then the skills due for review. Every row is one tap to play.
 import { useApp } from '../ctx';
 import { SUBJECT_NAME, SUBJECTS, LESSONS, type Subject } from '../curriculum';

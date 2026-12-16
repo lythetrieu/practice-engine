@@ -57,6 +57,8 @@ export async function waitUp(base, seconds = 60) {
 
 /** True when the site's parents sign in with a password (pack.yaml accounts.parentSignIn: password): family() needs it. */
 export async function passwordSignIn(base) {
-  const r = await client(base)('/api/auth/password/', {});
+  // Sign-up with a password exists only in that mode (accounts.parentSignIn: password); elsewhere it is a 404.
+  // Without the parent box ticked it makes no account: a 400 in password mode.
+  const r = await client(base)('/api/auth/password/', { step: 'signup', email: 'probe@example.com', password: 'x' });
   return r.status !== 404;
 }

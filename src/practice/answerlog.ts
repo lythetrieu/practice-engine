@@ -1,4 +1,4 @@
-// Answer log: every answer a signed-in learner gives in the practice app is sent to /api/me/answers (not gated on Pro),
+// Answer log: every answer a signed-in learner gives in the practice app is sent to /api/me/answers,
 // so the admin Insights page can see which questions are shown a lot, never shown, too easy or too hard for their level.
 // Ids and numbers only: no free text is ever stored. Answers wait in an outbox in localStorage (a phone that is offline,
 // or a tab closed too early, loses nothing) and go up in batches of at most 200. A guest (not signed in) gets a 401 and

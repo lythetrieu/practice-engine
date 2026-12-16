@@ -1,8 +1,8 @@
-// Drawings for the practice app, made for the approved mockup (2026-10-12): 14 badge emblems and the
+// Drawings for the practice app, 14 badge emblems and the
 // Learn-path level tokens. Each drawing is a list of SVG paths in a 120 x 120 box:
 // [d, fill, stroke, strokeWidth, opacity]. fill/stroke are palette TOKENS (main, edge, light, icon,
 // ribbon/accent) or white, shadow, none; Art.tsx turns them into colors.
-// Generated from the mockup's tools/badges/final/badges.json and tools/nodes/final/nodes.json;
+// Generated from the badge and node artwork;
 // 'num' is the lesson-token body alone (the screen writes the level number on it).
 
 import { moreBadges } from './badgeset';
@@ -31,5 +31,5 @@ export const NODES: Record<string, Part[]> = {"unit-rates":[["M16 98A44 7 0 1 1 
 /** Token drawings a pack lesson may name as its `icon` (pack curriculum.yaml). */
 export const ICONS = Object.keys(NODES).filter((k) => k !== 'chest' && k !== 'unit-check');
 
-/** Every badge: the mockup's 14, then the count tiers and section badges (badgeset.ts). */
+/** Every badge: the first 14, then the count tiers and section badges (badgeset.ts). */
 export const BADGES: BadgeArt[] = [...BASE_BADGES, ...moreBadges(BASE_BADGES)];

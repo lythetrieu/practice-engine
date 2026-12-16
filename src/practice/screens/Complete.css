@@ -1,4 +1,4 @@
-/* Lesson-complete screen (cp-). Ported from the mockup's Complete.dc.html. */
+/* Lesson-complete screen (cp-).  */
 
 /* medal, check draw, burst, streak bump, count bump, confetti, badge unlock */
 .pa .cp-medal { position: absolute; left: 50%; margin-left: -42px; animation: cpMedal .7s cubic-bezier(.22, 1, .36, 1) backwards; }
@@ -107,7 +107,7 @@
 .pa .cp-uact { align-self: stretch; margin-top: 18px; }
 .pa .cp-uact a { margin-top: 8px; min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
 
-/* ---- responsive (owner, 2026-10-14: "responsive on every device") ----
+/* ---- responsive (responsive on every device) ----
    The phone design above is unchanged. This screen has no tab bar, so the `pa` container is the whole window. */
 .pa .cp-more, .pa .cp-most { display: none; }   /* extra confetti for wide screens (Complete.tsx) */
 /* Safety net for very short windows: the badge card scrolls inside the dimmed overlay instead of being cut off. */

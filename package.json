@@ -9,6 +9,7 @@
     "node": ">=22.12.0"
   },
   "scripts": {
+    "setup": "node scripts/setup.mjs",
     "dev": "node scripts/pack.mjs dev",
     "build": "node scripts/pack.mjs build",
     "validate": "node scripts/pack.mjs validate",

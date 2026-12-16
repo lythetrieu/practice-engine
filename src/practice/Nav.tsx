@@ -1,4 +1,4 @@
-// The bottom nav: 5 tabs (mockup HOME_BADGES_SPEC.md section C).
+// The bottom nav: 5 tabs.
 import type { ReactNode } from 'react';
 import type { Tab } from './ctx';
 import { useApp } from './ctx';

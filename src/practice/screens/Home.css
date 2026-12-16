@@ -1,4 +1,4 @@
-/* Home screen (prefix hm-). Ported from the approved mockup project/Home.dc.html. */
+/* Home screen (prefix hm-). */
 
 /* header */
 .pa .hm-top {
@@ -145,7 +145,7 @@
 .pa .hm-test-s { display: block; margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 18px; color: var(--primary); }
 .pa .hm-go { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); box-shadow: 0 3px 0 var(--primary-edge); display: flex; align-items: center; justify-content: center; }
 
-/* Redo mistakes card and the "almost there" badge (replace the badges strip, 2026-10-14) */
+/* Redo mistakes card and the "almost there" badge (replace the badges strip) */
 .pa .hm-redo {
   display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 20px;
   background: #FFFFFF; border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line);
@@ -192,7 +192,7 @@
   .pa .hm-inst-ic { display: none; }
 }
 
-/* ---- Responsive (owner, 2026-10-14: "follow the device") ----
+/* ---- Responsive (follow the device) ----
    Below 600 px the approved phone layout above is unchanged; these rules only adapt it.
    .pa-screen is the size container `pa`, so widths here are the screen's own width, not the window's. */
 
@@ -305,7 +305,7 @@
 }
 
 
-/* grade picker inside the test-day sheet, and the streak note (BUILD_PLAN E1.6, E1.8) */
+/* grade picker inside the test-day sheet, and the streak note */
 .pa-grades { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
 .pa-grade {
   min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid var(--line-2); border-radius: 14px;
@@ -316,7 +316,7 @@
 .pa-grade.on { border-color: var(--primary); background: var(--ok-tint); box-shadow: 0 3px 0 var(--primary); }
 .pa .hm-streak-note { margin: 10px 2px 0; font-size: 14px; line-height: 1.35; color: #DCE8E1; }
 
-/* ---- shorter Home (2026-10-26): Your plan holds the redo row; quests fold into one row on phones ---- */
+/* ---- shorter Home: Your plan holds the redo row; quests fold into one row on phones ---- */
 .pa .hm-qstrip { width: 100%; display: none; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 20px; cursor: pointer;
   background: #FFFFFF; border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); color: var(--ink); font: inherit; text-align: left; }
 .pa .hm-qmini { flex: none; display: flex; }

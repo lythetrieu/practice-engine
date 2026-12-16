@@ -171,7 +171,7 @@ function trim(p: Progress): Progress {
 }
 
 // ---- streaks ----
-// A day counts after a passed lesson or STREAK_QUESTIONS answers (TUTOR_PLAN.md, feature 9). The streak counts back
+// A day counts after a passed lesson or STREAK_QUESTIONS answers. The streak counts back
 // from today if today counts, else from yesterday (so it stays alive until midnight). A day covered by a streak save
 // keeps the streak going but adds no day.
 export const STREAK_QUESTIONS = 3;
@@ -360,7 +360,7 @@ export interface Finish {
   kind: RoundKind;
   answers: Answer[];
   seconds: number;
-  /** A 10-step level sets its own stars (PRACTICE_LEVEL_DESIGN.md: 1 for finishing, 2 for 80% right, 3 for 80%
+  /** A 10-step level sets its own stars (1 for finishing, 2 for 80% right, 3 for 80%
       right and the boss question). */
   stars?: number;
   /** A level lesson: false when fewer than half of its scored questions were right (the level stays open to retry). */

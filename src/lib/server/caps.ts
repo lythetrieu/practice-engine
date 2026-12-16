@@ -1,5 +1,5 @@
 /* Site-wide daily caps on writes anyone can trigger (problem reports, app errors), against floods that
-   would use up D1's daily write quota and stop sign-in for everyone (security audit, 2026-10-14).
+   would use up D1's daily write quota and stop sign-in for everyone.
    The count lives in meta under cap_<name>_YYYY-MM-DD and only ever goes up, so deleting rows ("Erase my
    saved results") can't reset it; retention.ts drops the keys of past days. */
 import type { D1Database } from './env';

@@ -1,6 +1,6 @@
-/* Full test tab (ft-). Ported from project/MockTest.dc.html. */
+/* Full test tab (ft-).  */
 
-/* The mockup's spacing, tightened so the intro plus the paused notice still fit a 390 x 844 phone without scrolling. */
+/* Spacing tightened so the intro plus the paused notice still fit a 390 x 844 phone without scrolling. */
 .pa .ft-screen { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .pa .ft-main { padding: 12px 16px 6px; display: flex; flex-direction: column; gap: 10px; }
 /* the two column groups only exist for the wide layout: on phones their children sit straight in ft-main */
@@ -67,7 +67,7 @@
   }
 }
 
-/* Wider screens (owner 2026-10-14: responsive on every device). The screen adapts to the width it gets
+/* Wider screens (responsive on every device). The screen adapts to the width it gets
    (.pa-screen is the size container `pa`). From 600px the whole intro scrolls as one page (ft-screen),
    so the Start button follows the content instead of a bar pinned under it:
    600-899 one centered column (max 640px); >= 900 two columns in a centered 1080px container,

@@ -1,6 +1,6 @@
-// The badges beyond the 14 drawn for the mockup (artdata.ts): count tiers (streaks, practice days, levels, stars,
+// The badges beyond the first 14 (artdata.ts): count tiers (streaks, practice days, levels, stars,
 // XP, questions, full tests, runs, perfect lessons, fixes) and two badges for each section of the pack (Starter,
-// Master). They reuse the mockup's four frames and add icons drawn here in the same 120 x 120 box. A tiered badge
+// Master). They reuse those badges' four frames and add icons drawn here in the same 120 x 120 box. A tiered badge
 // shows its icon smaller with its number on a pill (Art.tsx draws the pill). The rules are in store.ts (badgeProgress).
 import { pack, config } from '../pack';
 import type { BadgeArt, Part, Palette } from './artdata';
@@ -118,7 +118,7 @@ const PAL: Record<string, Palette> = {
 
 export interface BadgeDef { id: string; name: string; how: string; unit: [string, string]; more?: [string, string, string] }
 
-/** The extra badges, given the mockup's 14 (their frames are reused). */
+/** The extra badges, given the first 14 (their frames are reused). */
 export function moreBadges(base: BadgeArt[]): BadgeArt[] {
   const by = (id: string) => base.find((b) => b.id === id)!.parts;
   const frame = { milestone: by('first-steps').slice(0, 6), streak: by('first-flame').slice(0, 5), skill: by('hot-streak').slice(0, 5) };

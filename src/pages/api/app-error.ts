@@ -48,7 +48,7 @@ export const POST = postRoute(async ({ request, body }) => {
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11)`)
       .bind(learner, kind, message, stack, screen, device, size(body.w), size(body.h), ver, browser, at),
   ]);
-  // A new error (not a repeat from the same browser within 10 minutes): tell the owner (at most one email per 15 minutes).
+  // A new error (not a repeat from the same browser within 10 minutes): tell the site operator (at most one email per 15 minutes).
   await alertOwner(D, 'app-error', `App error on ${screen}: ${message.slice(0, 80)}`,
     [`The practice app hit an error on the ${screen} screen.`, `Message: ${message}`, `Device: ${device ?? 'unknown'} · ${browser ?? 'unknown browser'} · app ${ver ?? '?'}. Time: ${at} (UTC).`],
     'app_errors');

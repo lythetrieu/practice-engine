@@ -1,4 +1,4 @@
-// Learn: the world map (mockup project/Main.dc.html). One world per screen, 7 stops on a zigzag road,
+// Learn: the world map. One world per screen, 7 stops on a zigzag road,
 // world paging with a slide, popovers under the stops, the chest-open moment, fog on closed worlds,
 // and the mascot (Pip, unless the pack names its own) in a corner. Driven by the saved progress (store.ts); nothing here keeps its own score.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
@@ -30,10 +30,10 @@ const MAP_H = 696;
 // - mid (600-899): one centered map column, scaled to fit the height, at most 520 px wide;
 // - wide (>= 900): the map scaled to the height beside a side panel (world banner, progress, list of stops).
 // On wider screens the map only grows to fit the height, never shrinks below full size: a scale under 1
-// would shrink its 44 px buttons and 12 / 15 px text (review, 2026-10-14). When the drawing is taller than
+// would shrink its 44 px buttons and 12 / 15 px text. When the drawing is taller than
 // the window (a short laptop window, a phone in landscape) the body scrolls instead.
 const MID_W = 600;
-const WIDE_W = 900;   // 900, not 960: a 1024 px tablet in landscape (928 px beside the rail) gets two columns (owner, 2026-10-14)
+const WIDE_W = 900;   // 900, not 960: a 1024 px tablet in landscape (928 px beside the rail) gets two columns
 const BIG_W = 1400;   // @container pa (min-width: 1400px) in Learn.css: wider side panel and gap
 const MIN_K = 1;
 const MID_MAX_K = 520 / MAP_W;
@@ -417,7 +417,7 @@ export default function Learn() {
   let pinfo: PopInfo | null = null;
   if (ps) {
     pinfo = info(ps);
-    // rough card height (px) to decide below / above, as in the mockup
+    // rough card height (px) to decide below / above
     const lines = (txt: string, per: number) => Math.max(1, Math.ceil((txt || '').length / per));
     const h = 34 + (pinfo.kicker ? lines(pinfo.kicker, 27) * 17 + 4 : 0) + lines(pinfo.title, 18) * 23 + 6 + lines(pinfo.line, 27) * 21 +
       (pinfo.xp !== undefined ? 36 : 0) + (pinfo.action ? 62 : 0) + (pinfo.tutor ? lines(pinfo.tutor, 30) * 20 + 8 : 0) + (pinfo.extra ? 52 : 0);

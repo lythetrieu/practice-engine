@@ -1,4 +1,4 @@
-/* Learn (world map). Ported from the mockup project/Main.dc.html. Prefix: ln-. */
+/* Learn (world map). Prefix: ln-. */
 
 /* header: Math/ELA toggle + HUD */
 .pa .ln-head {
@@ -175,7 +175,7 @@
 .pa .ln-bubble .ln-bubble-go { position: absolute; inset: -8px -6px; z-index: 1; pointer-events: auto; border-radius: 16px; min-height: 44px; cursor: pointer; }
 .pa .ln-bubble p:has(.ln-bubble-go:active) { transform: translateY(2px); }
 
-/* ---- wider screens (owner, 2026-10-14: "responsive on every device") ----
+/* ---- wider screens (responsive on every device) ----
    Below 600 px the screen is the phone design above. Learn.tsx scales the whole 390 x 696 map frame by k
    (below 1 only when that makes the whole drawing fit, never below 0.8; a screen too short for that keeps
    k = 1 and scrolls) and sets --ln-col on the header:
@@ -277,7 +277,7 @@
   .pa .ln-row-st { font-size: 15px; line-height: 20px; }
 }
 
-/* ---- the tutor on the map (TUTOR_PLAN.md) ---- */
+/* ---- the tutor on the map ---- */
 /* a stop on the plan ("!") or due for review (arrow): a small round mark at the top left of the token */
 .pa .ln-tmark { position: absolute; left: 6%; top: 4%; z-index: 2; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   border: 2px solid #FFFFFF; box-shadow: 0 2px 0 rgba(29, 35, 32, .2); }

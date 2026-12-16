@@ -2,7 +2,7 @@
 
 .pa .lv-main { gap: 12px; padding-bottom: 20px; }
 /* Nothing in the question shrinks to make room: the area scrolls instead. A table box (overflow-x: auto) could otherwise
-   be squashed to a sliver when the hints opened under it (sim test 2026-10-27). */
+   be squashed to a sliver when the hints opened under it. */
 .pa .lv-main > * { flex-shrink: 0; }
 .pa .lv-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pa .lv-format { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .02em; text-transform: uppercase; }
@@ -244,7 +244,7 @@
 .pa .lv-solset-list { margin: 0; padding: 0; list-style: none; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .pa .lv-solset-list li { padding: 3px 10px; border-radius: 999px; background: var(--surface); font-size: 14px; }
 
-/* Bank questions (dev, 2026-10-19): a figure and a data table under the prompt. */
+/* Bank questions: a figure and a data table under the prompt. */
 .lv-fig { margin: 4px 0 12px; display: flex; justify-content: center; }
 .lv-fig svg { max-width: 100%; height: auto; max-height: 320px; }
 .lv-tbl { margin: 4px 0 12px; overflow-x: auto; }
@@ -253,7 +253,7 @@
 .lv-tbl th, .lv-tbl td { border: 1px solid #C9CFC6; padding: 6px 12px; text-align: center; }
 .lv-tbl th { background: #EEF2EA; }
 
-/* ELA passage beside the step (owner 2026-10-21). Phones: folded behind "Read the passage". */
+/* Reading passage beside the step. Phones: folded behind "Read the passage". */
 .lv-passage { margin: 0 16px 8px; border: 1px solid var(--line, #d7dbd7); border-radius: 12px; background: var(--card, #fff); }
 .lv-passage-toggle { width: 100%; text-align: left; padding: 10px 14px; font: inherit; font-weight: 700; background: none; border: 0; cursor: pointer; color: inherit; }
 .lv-passage-body { display: none; padding: 0 16px 14px; max-height: 55vh; overflow-y: auto; font-family: Georgia, 'Times New Roman', serif; line-height: 1.6; }
@@ -280,17 +280,17 @@
 .lv-main .ls-prompt { white-space: pre-line; }
 
 
-/* Part B: the sentence the question is about, above the stem (public/engine.js .textbox) */
+/* Part B: the sentence the question is about, above the stem */
 .pa .lv-box-text { padding: 12px 14px; border-radius: 14px; background: #FFFFFF; border: 2px solid var(--line-2); font: 400 18px/1.55 var(--serif); }
 .pa .lv-box-text p { margin: 0; }
 .pa .lv-box-text u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
-/* Hint (BUILD_PLAN E1.9) and the why-wrong line */
+/* Hint and the why-wrong line */
 .pa .lv-hint { padding: 10px 12px; border-radius: 12px; background: #FFF3D9; border: 2px solid #F1DDB0; font-size: 15px; line-height: 1.4; }
 .pa .lv-wrong { font-size: 15px; line-height: 1.42; padding: 8px 10px; border-radius: 10px; background: #FFFFFF; border: 2px solid #F3CDBF; }
 .pa .lv-key-wide { min-width: 84px; }
 
-/* Feedback sheet that can fold away (BUILD_PLAN E1.4): on a phone it takes at most 40% of the screen and the answer stays above it */
+/* Feedback sheet that can fold away: on a phone it takes at most 40% of the screen and the answer stays above it */
 .pa .ls-live { position: relative; z-index: 6; }
 .pa .lv-sheet { max-height: 40vh; max-height: 40dvh; overflow: hidden; }
 .pa .lv-sheet-handle {
@@ -303,7 +303,7 @@
 .pa .lv-sheet .ls-cta { flex: none; }
 .pa .lv-sheet.is-folded { max-height: none; }
 /* A Pip reply needs room to be read: the sheet may then take most of the screen (Hide folds it away), and the reply does
-   not scroll inside the sheet's own scroll (sim test 2026-10-27: a 130px window with its first line cut off). */
+   not scroll inside the sheet's own scroll (otherwise a 130px window with its first line cut off). */
 .pa .lv-sheet:not(.is-folded):has(.ta-reply) { max-height: 75vh; max-height: 75dvh; }
 .pa .lv-sheet .ta-bubble { max-height: none; overflow-y: visible; }
 @container pa (min-width: 600px) {
@@ -332,7 +332,7 @@
 .pa .lv-sheet-handle[data-open="false"] .lv-sheet-chev { transform: rotate(180deg); }
 .pa .lv-hint b { font-weight: 700; }
 
-/* ---- tutor rounds (TUTOR_PLAN.md) ---- */
+/* ---- tutor rounds ---- */
 /* the hint ladder: each opened hint stays, newest last */
 .pa .lv-hints { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .pa .ls-tool:disabled { opacity: .55; cursor: default; }
@@ -348,7 +348,7 @@
 .pa .lv-lookback-why { margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .pa .lv-reflect .ls-opt { font-weight: 700; }
 
-/* ---- question layout and feedback, after Brilliant's player (our own look, 2026-10-26) ---- */
+/* ---- question layout and feedback, (our own look) ---- */
 .pa .lv-main { --amber: var(--reward); --amber-ink: #8A5A0B; --amber-tint: #FFF3D9; --amber-edge: #F1DDB0; }
 /* 1. A picture or hands-on step: the prompt steps back, the activity takes the middle of the screen. */
 .pa .lv-main.is-visual .ls-prompt { font-size: 18px; line-height: 1.4; }
@@ -423,7 +423,7 @@
 @keyframes lvReveal { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pa .lv-run, .pa .lv-reveal { animation: none; } }
 .pa .still .lv-run, .pa .still .lv-reveal { animation: none; }
-/* The answer sheet, short first (2026-10-27): the key line, then the rest on request; older hints folded */
+/* The answer sheet, short first: the key line, then the rest on request; older hints folded */
 /* Paper folding: the folds, the punch and the unfolding, played under the explanation (FoldPlay.tsx). */
 .pa .fp { margin: 10px 0 4px; display: flex; align-items: center; gap: 14px; }
 .pa .fp svg { flex: none; background: #FFFFFF; border: 1.5px solid var(--line); border-radius: 12px; }

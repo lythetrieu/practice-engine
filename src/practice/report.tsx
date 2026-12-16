@@ -1,6 +1,6 @@
 // "Report a problem": with a question (from the lesson feedback) or with the app itself (from Me >
-// Settings). A reason from a fixed list, no free text (COPPA review, 2026-10-08). Sent through the
-// site's PrepSync (public/sync.js): it adds the anonymous browser ID, runs the bot check when the
+// Settings). A reason from a fixed list, no free text (this avoids collecting personal data from children). Sent through the
+// shared client helper, which adds the anonymous browser ID, runs the bot check when the
 // server asks for it, and keeps the report for later when the phone is offline. Reports land in the
 // admin at /admin/reports/.
 import { useState } from 'react';

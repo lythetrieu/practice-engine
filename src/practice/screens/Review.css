@@ -1,4 +1,4 @@
-/* Review tab (rv-). Ported from project/Review.dc.html. */
+/* Review tab (rv-). */
 
 .pa .rv-main { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
 .pa .rv-main > * { flex: none; }
@@ -108,7 +108,7 @@
   .pa .rv-time { margin-left: 46px; }
 }
 
-/* Wider screens (owner 2026-10-14: responsive on every device). The screen adapts to the width it gets
+/* Wider screens (responsive on every device). The screen adapts to the width it gets
    (.pa-screen is the size container `pa`): 600-899 one centered column (max 640px); >= 900 two columns
    in a centered 1080px container, left = Mistakes to redo (or the empty state), right = Skills. */
 @container pa (min-width: 600px) {

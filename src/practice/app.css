@@ -1,5 +1,4 @@
-/* Practice app: shared base, tokens and the motion kit (same class names and timings as the approved
-   mockup, tools/GAME_FX_SPEC.md). Everything is scoped under .pa so it never touches site pages.
+/* Practice app: shared base, tokens and the motion kit (shared class names and timings). Everything is scoped under .pa so it never touches site pages.
    Screen-only styles and keyframes live next to each screen (screens/*.css). */
 
 .pa {
@@ -34,7 +33,7 @@
 .pa .on-dark:focus-visible { outline-color: #FFFFFF; }
 .pa .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Responsive shell (owner, 2026-10-14: "follow the device, responsive on every device").
+/* Responsive shell (follow the device: responsive on every device).
    Window sizes follow Material 3 window size classes: compact < 600px (phones), medium 600-1199px
    (tablets, phones in landscape), expanded >= 1200px (laptops, desktops).
    - compact: the screen fills the window, the 5-tab bar sits at the bottom (the approved phone design);
@@ -79,7 +78,7 @@
 }
 .pa-offline svg { flex: none; color: var(--muted); }
 
-/* Bottom nav (5 tabs, from the mockup); a rail or sidebar on wider windows (see the shell above) */
+/* Bottom nav (5 tabs); a rail or sidebar on wider windows (see the shell above) */
 .pa-nav {
   grid-area: nav; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px;
   padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));

@@ -1,4 +1,4 @@
-// What the tutor believes about each skill, and the review schedule (TUTOR_PLAN.md, features 1, 2, 4, 5).
+// What the tutor believes about each skill, and the review schedule.
 // A skill is a map stop. Every scored answer moves one number per skill: k, the chance the student knows it. One
 // Bayes step per answer (a right answer can be a guess, a wrong one can be a slip), then a smaller push along the skill
 // map: knowing a skill makes the skills under it likely known; missing one makes the skills built on it less likely.
@@ -37,7 +37,7 @@ export interface Tutor {
   /** Worlds opened by a placement check ("math-3"): the map lets the student start there. */
   opened: string[];
   goal: Goal | null;
-  saves: number;            // streak saves banked, 0..2 (feature 9)
+  saves: number;            // streak saves banked, 0..2
   saved: string[];          // days a save covered
   savedOn: string | null;   // last day a save was earned
   hints: Record<string, number>;   // day -> hints opened
@@ -138,7 +138,7 @@ export function mastery(r: SkillRec | undefined): Mastery {
 }
 export const MASTERY_LABEL: Record<Mastery, string> = { new: 'Not started', gap: 'Needs work', learning: 'Learning', solid: 'Solid', mastered: 'Mastered' };
 
-/** How many hints a practice step offers: fewer as the skill grows (feature 7). Never zero in practice. */
+/** How many hints a practice step offers: fewer as the skill grows. Never zero in practice. */
 export function hintBudget(r: SkillRec | undefined): number {
   const m = mastery(r);
   return m === 'new' || m === 'gap' ? 3 : m === 'learning' ? 2 : 1;

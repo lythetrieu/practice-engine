@@ -1,4 +1,4 @@
-// Review tab (mockup project/Review.dc.html): "Mistakes to redo" card, then one row per world ("skill")
+// Review tab: "Mistakes to redo" card, then one row per world ("skill")
 // with levels finished out of 5. Tap a row for a sheet with the next level to practice.
 import { useEffect, useRef, useState } from 'react';
 import { needParts, ALL_PARTS } from '../appBank';
@@ -14,7 +14,7 @@ const ARROW = 'M5 12h14M13 6l6 6-6 6';
 const LOCK = 'M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V7a4 4 0 0 1 8 0v4';
 const CHECK = 'M8 12.5l3 3 5-6';
 const MAX_ROWS = 3;          // mistake rows shown on the card (the rest are summed up)
-const MIN_PER_QUESTION = 1.25; // the mockup's own pace: 4 questions = about 5 min
+const MIN_PER_QUESTION = 1.25; // the pace used here: 4 questions = about 5 min
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

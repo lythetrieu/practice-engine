@@ -1,4 +1,4 @@
-// Lesson complete (mockup project/Complete.dc.html): confetti, medal, title, stars, count-up tiles,
+// Lesson complete: confetti, medal, title, stars, count-up tiles,
 // the week row, what unlocked next, saved mistakes, and the "Badge unlocked" moments.
 // Reads what the lesson screen just handed to finishPlay() (ctx.last) and the saved progress.
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';

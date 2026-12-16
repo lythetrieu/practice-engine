@@ -1,7 +1,7 @@
 // Home: greeting + HUD, the Continue card (or Resume for a half-done lesson), daily quests, then
 // "Redo mistakes" when some are due (else the one badge closest to being earned), and the test countdown.
 // From the second day of practice, one dismissible card suggests installing the app (../install.tsx).
-// Ported from the approved mockup (project/Home.dc.html); every number comes from the saved progress.
+// Every number comes from the saved progress.
 import { useEffect, useRef, useState } from 'react';
 import './Home.css';
 import { useApp } from '../ctx';
@@ -137,7 +137,7 @@ function Continue() {
   const hero = useHero();
   const loading = useBankLoading();
   const t = today();
-  // A streak that ended is said out loud once, kindly, instead of the number just dropping to 0 (BUILD_PLAN E1.6).
+  // A streak that ended is said out loud once, kindly, instead of the number just dropping to 0.
   const lost = lostStreak(p, t);
   const streakNote = lost
     ? lost.today ? `Your ${lost.was}-day streak ended. Today is day 1 of a new one.` : `Your ${lost.was}-day streak restarted. Practice today and it is day 1 again.`
@@ -467,7 +467,10 @@ export default function Home() {
   const { p, me, sfx, go } = useApp();
   // A brand-new device starts with the goal questions once (Start.tsx); Skip or Close never brings them back here.
   useEffect(() => {
-    if (!p.tutor.goal && !p.days.length && !Object.keys(p.lessons).length && !startSeen()) go('#start');
+    // Only on Home itself: Home also stands in for other addresses (an unknown hash, #done after a reload, #thanks for
+    // a student), and a bookmark or an email link to those must not turn into the goal questions.
+    const h = location.hash.replace(/^#\/?/, '');
+    if ((h === '' || h === 'home') && !p.tutor.goal && !p.days.length && !Object.keys(p.lessons).length && !startSeen()) go('#start');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [ask, setAsk] = useState(false);

@@ -1,4 +1,4 @@
-/* Alerts to the site owner: an email when a student reports a question or an app problem, or when a new kind of app
+/* Alerts to the site operator: an email when a student reports a question or an app problem, or when a new kind of app
    error shows up. At most one email per kind every 15 minutes (the next one says how many more came in); everything
    is always saved in the database either way (tables reports and app_errors).
    Off until ALERT_EMAIL (wrangler.jsonc var, comma-separated) is set and the EMAIL binding exists. Never includes a

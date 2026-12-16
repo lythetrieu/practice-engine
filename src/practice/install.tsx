@@ -13,7 +13,7 @@
 // "Service Worker registrations and cache" as website data). So the Home Screen app works offline only
 // after it has been opened once with a connection, and the sheet says so (step 2). Android and Chromebook
 // are not affected: an app installed from Chrome shares the browser's data.
-// The steps follow Apple's iPhone User Guide (iOS 26 and 27, read 2026-10-15,
+// The steps follow Apple's iPhone User Guide (iOS 26 and 27,
 // https://support.apple.com/guide/iphone/bookmark-a-website-iph42ab2f3a7/ios): in the default layout Share
 // is under the More (•••) button; with the Bottom or Top tabs layout it is its own button; then "Add to
 // Home Screen", where "Open as Web App" makes it work as an app (off, the icon only opens Safari).

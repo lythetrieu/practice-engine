@@ -1,4 +1,4 @@
-/* Me screen (mockup project/Badges.dc.html). Everything is prefixed me- and scoped under .pa.
+/* Me screen. Everything is prefixed me- and scoped under .pa.
    The motion kit (fx-*) and the reduced-motion / .still guards live in ../app.css. */
 
 .pa .me-main { padding: 14px 16px 4px; display: flex; flex-direction: column; gap: 10px; overflow-x: hidden; }
@@ -127,7 +127,7 @@
 .pa .me-date { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; line-height: 15px; color: var(--primary); white-space: nowrap; }
 .pa .me-short { font-size: 12px; font-weight: 700; line-height: 15px; color: var(--muted); white-space: nowrap; }
 
-/* badge detail sheet (uses ui.tsx Sheet; this restyles it as the mockup's white sheet) */
+/* badge detail sheet (uses ui.tsx Sheet; this restyles it as a white sheet) */
 .pa-scrim:has(> .me-sheet) { animation: meDim .25s ease backwards; }
 .pa .pa-sheet.me-sheet {
   padding: 10px 22px calc(28px + env(safe-area-inset-bottom, 0px)); background: #FFFFFF; border-radius: 26px 26px 0 0; box-shadow: 0 -6px 24px rgba(29, 35, 32, .18);
@@ -183,7 +183,7 @@
 .pa .me-confirm-text { margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--ink); }
 .pa .me-confirm-btns { margin-top: 12px; display: grid; gap: 10px; }
 
-/* ---- Responsive (owner, 2026-10-14: "follow the device, responsive on every device") ----
+/* ---- Responsive (follow the device: responsive on every device) ----
    Below 600 px the approved phone layout above is unchanged; these rules only adapt it.
    .pa-screen is the size container `pa`, so the widths here are the screen's own width, not the window's. */
 
@@ -209,7 +209,7 @@
   .pa .me-segs { margin-top: 9px; gap: 5px; }
   .pa .me-badges { margin-top: 6px; gap: 14px; }
   .pa .me-badges-head h2 { font-size: 21px; line-height: 26px; }
-  /* 5-7 columns as the width allows (spec: auto-fill, min 120 px) */
+  /* 5-7 columns as the width allows (auto-fill, min 120 px) */
   .pa .me-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px 4px; }
   .pa .me-cell { padding: 8px 4px 10px; }
   .pa .me-name { margin-top: 6px; font-size: 13.5px; line-height: 17px; }
@@ -317,7 +317,7 @@
 /* "My plan" opens the goal questions (Start.tsx): a link styled like the other rows */
 .pa a.me-row, .pa a.me-row:hover { text-decoration: none; color: var(--ink); }
 
-/* ---- Me, 2026-10-27 (owner: not a page of badges): cards for this week, skills, reports, a row of badges ---- */
+/* ---- Me (not a page of badges): cards for this week, skills, reports, a row of badges ---- */
 .pa .me-card { padding: 12px 14px 14px; border: 2px solid var(--line); border-radius: 20px; background: #FFFFFF; box-shadow: 0 4px 0 var(--line); display: flex; flex-direction: column; gap: 10px; }
 .pa .me-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .pa .me-card-top h2 { font-size: 19px; line-height: 23px; color: var(--primary); }

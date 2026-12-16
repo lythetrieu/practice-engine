@@ -1,4 +1,4 @@
-// Big moments (owner 2026-10-27): a short full-screen scene, about 2 seconds, before the round's results. Our own
+// Big moments: a short full-screen scene, about 2 seconds, before the round's results. Our own
 // drawings in the brand's colors (deep green, sage, coral, amber, cream) with the mascot (Mascot.tsx); only CSS transforms and
 // opacity, no library and no image files, so it adds a few KB and nothing to load. One moment per round, the biggest:
 // a world finished, a starting point found, a skill mastered, a new streak day. Tap to skip; with motion off (Settings

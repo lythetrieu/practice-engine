@@ -1,4 +1,4 @@
-// "Who's practicing?" (owner, 2026-10-15): on a device where a parent is signed in, each child picks their
+// "Who's practicing?": on a device where a parent is signed in, each child picks their
 // own profile with one tap, no password (family.ts). PracticeApp shows it in place of the screen, without
 // the tab bar: when the app opens (never in the middle of a lesson) and from Me > Switch.
 // Nicknames are typed by the parent: they are rendered as text only.

@@ -1,4 +1,4 @@
-// What a tutor round found, on the round-complete screen (TUTOR_PLAN.md): the unit check's skill rows and the gaps it
+// What a tutor round found, on the round-complete screen: the unit check's skill rows and the gaps it
 // added to the plan, where a placement check starts the student, whether a skill check stuck, and each practiced
 // skill's next review day. Complete.tsx shows it under the streak card and takes its title and buttons from here.
 import type { ReactNode } from 'react';
@@ -170,7 +170,7 @@ export function TutorCard({ f, r, p }: { f: Finish; r: Report; p: Progress }) {
 }
 
 
-/** Streak saves banked (feature 9): small shields, filled when banked. */
+/** Streak saves banked: small shields, filled when banked. */
 export function Saves({ n, max = 2 }: { n: number; max?: number }) {
   return (
     <span className="tr-saves" role="img" aria-label={`${n} of ${max} streak saves`}>

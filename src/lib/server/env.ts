@@ -35,7 +35,7 @@ export interface Bindings {
       `astro dev`) the code is printed in the server console instead. MAIL_FROM is the sender address. */
   EMAIL?: EmailBinding;
   MAIL_FROM?: string;
-  /** Owner alerts on new problem reports and new app errors (lib/server/alerts.ts); comma-separated; empty = off. */
+  /** Operator alerts on new problem reports and new app errors (lib/server/alerts.ts); comma-separated; empty = off. */
   ALERT_EMAIL?: string;
   /** Student passwords and sign-in codes (src/lib/server/password.ts): the HMAC key (a secret) and PBKDF2 iterations. */
   PASSWORD_PEPPER?: string;
@@ -54,6 +54,16 @@ export interface Bindings {
   AI_TUTOR_MOCK?: string;
   /** Answer-log rows the whole site may save a day (default 15000; src/pages/api/me/answers.ts). */
   ANSWERS_DAILY_CAP?: string;
+  /** The optional paid plan (src/lib/server/polar.ts, docs/payments.md). Off unless pack.yaml has a `plan` block and
+      POLAR_PRODUCT_ID (a var) plus the POLAR_ACCESS_TOKEN and POLAR_WEBHOOK_SECRET secrets are all set.
+      POLAR_SERVER: "sandbox" for Polar's test server, anything else for production. */
+  POLAR_PRODUCT_ID?: string;
+  POLAR_ACCESS_TOKEN?: string;
+  POLAR_WEBHOOK_SECRET?: string;
+  POLAR_SERVER?: string;
+  /** The site's own address (https://...), for links in emails the cron sends (no request to read it from). Falls
+      back to pack.yaml site.url. */
+  SITE_URL?: string;
 }
 export const bindings = cloudflareEnv as unknown as Bindings;
 
@@ -70,7 +80,7 @@ export function pepper(): string {
   const v = bindings.PASSWORD_PEPPER;
   if (!v) {
     console.error('PASSWORD_PEPPER is not set. Locally: copy .dev.vars.example to .dev.vars. On Cloudflare: wrangler secret put PASSWORD_PEPPER.');
-    throw new HttpError(503, 'Sign-in is not set up on this server yet (PASSWORD_PEPPER is missing). The site owner needs to set it.');
+    throw new HttpError(503, 'Sign-in is not set up on this server yet (PASSWORD_PEPPER is missing). The site operator needs to set it.');
   }
   return v;
 }

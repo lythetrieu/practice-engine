@@ -1,4 +1,4 @@
-// Which questions a tutor round plays (TUTOR_PLAN.md): the placement check, a world's unit check with its gap probe,
+// Which questions a tutor round plays: the placement check, a world's unit check with its gap probe,
 // the skill check after a lesson, a practice set from weak and due skills, and the guided mistake review.
 // Adaptive rounds hand the screen a `more` function: after the last question it is asked for the next one, with every
 // answer so far, and it rebuilds the beliefs from those answers (so a resumed round picks exactly as before).
@@ -76,7 +76,7 @@ function nextProbe(cands: string[], k: Record<string, number>, asked: Record<str
   return best;
 }
 
-// ---- placement (feature 2) ----
+// ---- placement ----
 /** The most questions a placement asks (it often ends sooner: a student who clearly misses the first world needs no more). */
 export const PLACEMENT_LEN: Record<Subject, number> = new Proxy({}, { get: () => 10 }) as Record<Subject, number>;
 export const placementId = (s: Subject) => `placement-${s}`;
@@ -195,7 +195,7 @@ export function placementResult(s: Subject, t: Tutor, grade: number | null) {
   return { known, gaps, start };
 }
 
-// ---- unit check with the gap probe (feature 1) ----
+// ---- unit check with the gap probe ----
 /** A unit check id ("<section>-<world>-check") as [id, section, world], or null. */
 export const CHECK_RE = { exec: (id: string): [string, string, string] | null => { const x = parseStopId(id); return x && x.rest === 'check' ? [id, x.subject, String(x.world)] : null; } };
 const MAX_PROBES = 6, MAX_AGAIN = 2;
@@ -249,7 +249,7 @@ export function checkRound(s: Subject, w: number, t: Tutor, seed = 1): Round | n
   return { items, more, core: coreKeys };
 }
 
-// ---- skill check after a lesson (feature 4) ----
+// ---- skill check after a lesson ----
 export const SKILL_LEN = 3;
 export const skillId = (stop: string) => `skill-${stop}`;
 export const skillStop = (id: string) => (id.startsWith('skill-') && LESSONS[id.slice(6)] ? id.slice(6) : null);
@@ -267,7 +267,7 @@ export function skillRound(stop: string, seed = 1, avoid: string[] = []): Round 
   return items.length >= 2 ? { items } : null;
 }
 
-// ---- practice from weak and due skills (feature 5) ----
+// ---- practice from weak and due skills ----
 export const PRACTICE_ID = 'practice';
 /** The skills a practice set works on today, and why each one is in it. */
 export function practicePlan(t: Tutor, day: string, subject?: Subject): { stop: string; why: 'due' | 'plan' | 'weak' }[] {
@@ -298,7 +298,7 @@ export function practiceRound(t: Tutor, day: string, subject?: Subject, seed = 1
   return items.length ? { items } : null;
 }
 
-// ---- guided mistake review (feature 3) ----
+// ---- guided mistake review ----
 export const FIX_ID = 'fix';
 // Two sets of reasons: one for problems to work out, one for questions about a text (a passage or a sentence).
 const SLIPS: Record<'solve' | 'text', { slip: Slip; text: string; tip: string }[]> = {

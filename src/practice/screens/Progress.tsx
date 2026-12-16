@@ -84,7 +84,7 @@ function Bar({ c, n, max }: { c: number; n: number; max: number }) {
 
 const Tag = ({ l }: { l: Label }) => <span className={'pg-tag ' + l}>{LABEL_TEXT[l]}</span>;
 
-// The tutor's skills (merged into the Skills card, 2026-10-27). The card lists at most FOCUS_N to work on: due for
+// The tutor's skills (merged into the Skills card). The card lists at most FOCUS_N to work on: due for
 // review first, then the least known. Every skill, world by world, is in the Skills sheet (SkillsByWorld).
 const FOCUS_N = 5;
 const LESSON_BY_ID = new Map(SUBJECTS.flatMap((s) => WORLDS[s]).flatMap((w) => w.lessons.map((l) => [l.id, l.title] as const)));

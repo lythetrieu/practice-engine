@@ -1,4 +1,4 @@
-// The lesson question loop (mockup project/Lesson.dc.html): one question at a time with Check, a
+// The lesson question loop: one question at a time with Check, a
 // feedback sheet, the answer eliminator, a combo counter, a "+5 XP" float, sounds and a
 // buzz. Plays a lesson, a unit check or a review round; the last answer hands everything to
 // finishPlay(), which scores and saves it and shows the lesson-complete screen.
@@ -136,7 +136,7 @@ export default function Lesson() {
   const status = useBankStatus();
   const [sampleNow, setSampleNow] = useState(false);
   // The first visit is still downloading the questions: wait for them instead of playing the sample as if it were
-  // the level (owner QA 2026-10-22). Review waits too when its missed steps are level steps not loaded yet.
+  // the level. Review waits too when its missed steps are level steps not loaded yet.
   const stop = !!id && (!!LESSONS[id] || CHECK_RE.test(id));
   const reviewWaits = id === 'review' && dueMistakes(p).some((m) => !stepById(m.qid) && !questionById(m.qid));
   // The bank comes in parts (appBank.ts): a round waits for the parts it plays from (its subject, or all of them).

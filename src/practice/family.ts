@@ -1,5 +1,5 @@
-// Family profiles on a shared device (owner, 2026-10-15). A parent signed in on this browser lets each
-// child practice under their own profile without a password, like IXL's family profiles; the account
+// Family profiles on a shared device. A parent signed in on this browser lets each
+// child practice under their own profile without a password; the account
 // itself stays protected, since every account change asks the parent to sign in again (403 {reauth}).
 // The profiles themselves live in src/lib/client/profiles.ts: progress and the ID reports go under follow the
 // profile picked here.

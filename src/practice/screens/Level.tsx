@@ -1,4 +1,4 @@
-// A level of about 10 steps, each its own activity (PRACTICE_LEVEL_DESIGN.md, owner 2026-10-16): warm-up,
+// A level of about 10 steps, each its own activity: warm-up,
 // learn card, guided steps, varied practice, find the mistake, and a boss question in test mode. Each
 // activity trains one of the computer test's item types.
 // Three ways to play it:
@@ -176,7 +176,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
     }, 60);
     return () => window.clearTimeout(t);
   }, [checked, i]);
-  // Report a problem with the step on screen (owner 2026-10-21: reports reach us fast). qid = the bank item id, or the
+  // Report a problem with the step on screen (so reports arrive quickly). qid = the bank item id, or the
   // teaching step's own id (e.g. math-1-1-g1). The error log carries the same step.
   const [report, setReport] = useState(false);
   useEffect(() => { setErrorStep(`${run.id}#${i + 1}:${S.kind}:${S.id}`); return () => setErrorStep(null); }, [run.id, i, S.kind, S.id]);
@@ -184,7 +184,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
   // Save the place after each step, so leaving (or the phone dying) never loses the level.
   const record = (correct: boolean) => {
     answers.current.push({ qid: key, correct, kind: S.kind, ...(hintsShown ? { hints: hintsShown } : {}),
-      // the choice picked on a multiple choice question: the answer log counts which wrong choice draws students (PIP_HARNESS.md §4)
+      // the choice picked on a multiple choice question: the answer log counts which wrong choice draws students
       ...(S.kind === 'mc' && ans.kind === 'mc' && ans.v !== null ? { pick: ans.v } : {}) });
     seconds.current += Math.min(300, Math.max(0, (Date.now() - stepStart.current) / 1000));
     if (!saving) return;
@@ -225,7 +225,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
     const boss = items.find((x) => x.step.stage === 'boss');
     const bossRight = !!boss && scored.some((a) => a.qid === boss.key && a.correct);
     const stars = 1 + (acc >= 0.8 ? 1 : 0) + (acc >= 0.8 && bossRight ? 1 : 0);
-    // A level needs at least half of its scored questions right to open the next one (BUILD_PLAN E1.3).
+    // A level needs at least half of its scored questions right to open the next one.
     const pass = run.mode !== 'lesson' || !scored.length || right >= passNeed(scored.length);
     const probes = [...new Set(items.filter((x) => x.tag === 'Building block').map((x) => stopOfKey(x.key)).filter(Boolean) as string[])];
     finishPlay({ id: run.id, kind: run.mode === 'demo' ? 'lesson' : run.mode, answers: scored, seconds: Math.round(seconds.current), stars, pass,
@@ -268,7 +268,7 @@ export function Play({ lv, run, onAgain }: { lv?: L; run: Run; onAgain?: () => v
 
   const finished = i + (checked ? 1 : 0);
   const canCheck = ready(S, ans);
-  // The hint ladder (TUTOR_PLAN.md, feature 7): up to 3 hints, fewer as the skill grows; none in checks.
+  // The hint ladder: up to 3 hints, fewer as the skill grows; none in checks.
   const stop = stopOfKey(key) || run.id;
   // the step's ladder is fixed when the step opens (a general line seen now still shows while this step is open)
   if (stepHints.current?.key !== key) stepHints.current = { key, ...hintsFor(S, key, genericSeen.current, i) };
@@ -573,7 +573,7 @@ export function chipOf(s: Step): string | null {
   return CHIP[s.kind] ?? FORMAT[s.kind];
 }
 
-/** The Part B sentence box: text is escaped, [u]..[/u] is underlined (as in the test engine, public/engine.js). */
+/** The Part B sentence box: text is escaped, [u]..[/u] is underlined (as in the test engine). */
 export function boxHtml(t: string): string {
   const esc = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return `<p>${esc.replace(/\[u\]/g, '<u>').replace(/\[\/u\]/g, '</u>')}</p>`;
@@ -597,12 +597,12 @@ const STRATEGY: Partial<Record<Step['kind'], string>> = {
   hot: 'Look for the sentence that does exactly what the question asks, not just one on the topic.',
   plot: 'Find each point by going across first (x), then up or down (y).',
 };
-/** The hint ladder for a step (TUTOR_PLAN.md, feature 7). 1: a nudge (its own hint, else the Learn card's first line).
+/** The hint ladder for a step. 1: a nudge (its own hint, else the Learn card's first line).
     2: the idea (the Learn card's next line, else a strategy for this kind of step). 3: multiple choice only, one wrong
     choice crossed out. It never shows the answer. */
 /** The hint ladder of a step: the question's own hint first; a general line of the lesson (its learn card, else the
     strategy for this kind of step) only when the question has none, and only one not shown yet this round, marked as a
-    reminder (sim test 2026-10-27: the same definition came up on every question, fitting few of them); on multiple
+    reminder (otherwise the same definition came up on every question, fitting few of them); on multiple
     choice, a last rung that crosses out one wrong answer with its "why not" note. `generic` lists the general rungs. */
 function hintsFor(s: Step, key: string, seen: Set<string>, pos = 0): { list: string[]; generic: Set<string> } {
   const learn = LEVEL_OF[key.split('/')[0]]?.steps.find((x): x is LearnStep => x.kind === 'learn');
@@ -625,7 +625,7 @@ function elimChoice(s: McStep): number | null {
   return wrong.find((k) => s.wrongWhy?.[k]) ?? wrong[0] ?? null;
 }
 
-/** The explanation on the answer sheet, short first (owner 2026-10-27: too much text at once): its first sentence, and
+/** The explanation on the answer sheet, short first (too much text at once is hard to read): its first sentence, and
     the rest behind "Show the full explanation" when there is more than a line or two. A decimal point (2.15) is not the
     end of a sentence. */
 function Explain({ text }: { text: string }) {

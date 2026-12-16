@@ -1,4 +1,4 @@
-// The app reports its own crashes and script errors (owner decision, 2026-10-14) to /api/app-error/,
+// The app reports its own crashes and script errors to /api/app-error/,
 // shown at /admin/errors/. Technical details only: the error text and code location, the screen, the
 // device type, the screen size and the app version. At most 5 different errors per page load.
 import { APP_VERSION, device } from './report';

@@ -1,7 +1,7 @@
-// Offline and install (owner, 2026-10-15: "offline is the best feature"). Many NYC students practice with
+// Offline and install. Many students practice with
 // no data at home or on a school Chromebook, so after one online visit the app opens and works with no
 // connection: the service worker (/app/sw.js, made by scripts/build-sw.mjs) keeps the app's files, and
-// progress was already kept in this browser (store.ts). Problem reports and app errors wait in sync.js's
+// progress was already kept in this browser (store.ts). Problem reports and app errors wait in an
 // outbox and go when the connection is back.
 // This file: registering the service worker, knowing whether we are online, asking the browser to keep
 // the saved data (persistent storage), and the install prompt (Android, Chromebook) or the Home Screen

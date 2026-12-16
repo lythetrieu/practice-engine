@@ -45,7 +45,7 @@ export const POST = postRoute(async ({ request, body }) => {
     D.prepare('INSERT INTO reports (item_id, item_rev, learner_id, context, reason, meta, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)')
       .bind(item, rev, learner, context, reason, meta, at),
   ]);
-  // The owner hears about it right away (alerts.ts: at most one email per kind every 15 minutes).
+  // The site operator hears about it right away (alerts.ts: at most one email per kind every 15 minutes).
   await alertOwner(D, issue ? 'app-problem' : 'report',
     issue ? `App problem reported: ${reason}` : `Question ${item} reported: ${reason}`,
     issue ? [`A student reported an app problem: ${reason}.`, `Where: ${context}. Time: ${at} (UTC).`]

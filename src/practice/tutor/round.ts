@@ -1,4 +1,4 @@
-// What a finished round changes in the tutor, and what its result screen says (TUTOR_PLAN.md). Called from
+// What a finished round changes in the tutor, and what its result screen says. Called from
 // store.finish for every round, so lessons, checks, practice and review all move the same beliefs and schedule.
 import { LESSONS, WORLDS, LESSON_KEY_RE, type Subject } from '../curriculum';
 import { rawBank } from '../levels/index';

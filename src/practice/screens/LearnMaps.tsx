@@ -1,4 +1,4 @@
-// Map backgrounds for the Learn screen (390 x 696 frame, from the mockup project/Main.dc.html). Each world has a scene
+// Map backgrounds for the Learn screen (drawn for a 390 x 696 frame). Each world has a scene
 // (curriculum.yaml `scene`, or one picked in turn by src/pack/load.mjs): its ground, its road and what stands beside the
 // road. There are two road shapes, so the stops sit on the same 7 spots in every scene of a shape; the scenery stays
 // off the road and off the stops. The road is split into one segment per stop so the dotted trail can follow progress.
@@ -261,9 +261,9 @@ const RIVER_UNDER = (<><path d="M74 0C58 110 98 230 70 350S92 590 66 696V1600H32
       <rect x="0" y="214" width="38" height="96" rx="3" fill="#C9D3C8" /><path d="M10 223h6v8h-6ZM22 223h6v8h-6ZM10 239h6v8h-6ZM22 239h6v8h-6ZM10 255h6v8h-6ZM22 255h6v8h-6ZM10 271h6v8h-6ZM22 271h6v8h-6ZM10 287h6v8h-6ZM22 287h6v8h-6Z" fill="#E4E9E1" /><rect x="8" y="322" width="48" height="78" rx="3" fill="#C9D3C8" /><path d="M17 331h6v8h-6ZM29 331h6v8h-6ZM41 331h6v8h-6ZM17 347h6v8h-6ZM29 347h6v8h-6ZM41 347h6v8h-6ZM17 363h6v8h-6ZM29 363h6v8h-6ZM41 363h6v8h-6ZM17 379h6v8h-6ZM29 379h6v8h-6ZM41 379h6v8h-6Z" fill="#E4E9E1" /><rect x="0" y="412" width="54" height="120" rx="3" fill="#C9D3C8" /><path d="M12 421h6v8h-6ZM24 421h6v8h-6ZM36 421h6v8h-6ZM12 437h6v8h-6ZM24 437h6v8h-6ZM36 437h6v8h-6ZM12 453h6v8h-6ZM24 453h6v8h-6ZM36 453h6v8h-6ZM12 469h6v8h-6ZM24 469h6v8h-6ZM36 469h6v8h-6ZM12 485h6v8h-6ZM24 485h6v8h-6ZM36 485h6v8h-6ZM12 501h6v8h-6ZM24 501h6v8h-6ZM36 501h6v8h-6ZM12 517h6v8h-6ZM24 517h6v8h-6ZM36 517h6v8h-6Z" fill="#E4E9E1" /><rect x="14" y="544" width="40" height="60" rx="3" fill="#C9D3C8" /><path d="M25 553h6v8h-6ZM37 553h6v8h-6ZM25 569h6v8h-6ZM37 569h6v8h-6ZM25 585h6v8h-6ZM37 585h6v8h-6Z" fill="#E4E9E1" /><rect x="336" y="200" width="54" height="104" rx="3" fill="#C9D3C8" /><path d="M348 209h6v8h-6ZM360 209h6v8h-6ZM372 209h6v8h-6ZM348 225h6v8h-6ZM360 225h6v8h-6ZM372 225h6v8h-6ZM348 241h6v8h-6ZM360 241h6v8h-6ZM372 241h6v8h-6ZM348 257h6v8h-6ZM360 257h6v8h-6ZM372 257h6v8h-6ZM348 273h6v8h-6ZM360 273h6v8h-6ZM372 273h6v8h-6ZM348 289h6v8h-6ZM360 289h6v8h-6ZM372 289h6v8h-6Z" fill="#E4E9E1" /><rect x="330" y="316" width="44" height="86" rx="3" fill="#C9D3C8" /><path d="M337 325h6v8h-6ZM349 325h6v8h-6ZM361 325h6v8h-6ZM337 341h6v8h-6ZM349 341h6v8h-6ZM361 341h6v8h-6ZM337 357h6v8h-6ZM349 357h6v8h-6ZM361 357h6v8h-6ZM337 373h6v8h-6ZM349 373h6v8h-6ZM361 373h6v8h-6ZM337 389h6v8h-6ZM349 389h6v8h-6ZM361 389h6v8h-6Z" fill="#E4E9E1" /><rect x="346" y="410" width="44" height="132" rx="3" fill="#C9D3C8" /><path d="M353 419h6v8h-6ZM365 419h6v8h-6ZM377 419h6v8h-6ZM353 435h6v8h-6ZM365 435h6v8h-6ZM377 435h6v8h-6ZM353 451h6v8h-6ZM365 451h6v8h-6ZM377 451h6v8h-6ZM353 467h6v8h-6ZM365 467h6v8h-6ZM377 467h6v8h-6ZM353 483h6v8h-6ZM365 483h6v8h-6ZM377 483h6v8h-6ZM353 499h6v8h-6ZM365 499h6v8h-6ZM377 499h6v8h-6ZM353 515h6v8h-6ZM365 515h6v8h-6ZM377 515h6v8h-6Z" fill="#E4E9E1" /><rect x="332" y="552" width="58" height="60" rx="3" fill="#C9D3C8" /><path d="M340 561h6v8h-6ZM352 561h6v8h-6ZM364 561h6v8h-6ZM376 561h6v8h-6ZM340 577h6v8h-6ZM352 577h6v8h-6ZM364 577h6v8h-6ZM376 577h6v8h-6ZM340 593h6v8h-6ZM352 593h6v8h-6ZM364 593h6v8h-6ZM376 593h6v8h-6Z" fill="#E4E9E1" /><ellipse cx="34" cy="174" rx="12.8" ry="4" fill="#D2E2CA" /><rect x="31.5" y="156" width="5" height="18" rx="2" fill="#9C8B73" /><circle cx="34" cy="150" r="15" fill="#A9CBA0" /><circle cx="29.1" cy="145.1" r="6.8" fill="#BCD8B3" /><ellipse cx="40" cy="662" rx="11" ry="4" fill="#D2E2CA" /><rect x="37.5" y="645.2" width="5" height="16.8" rx="2" fill="#9C8B73" /><circle cx="40" cy="640" r="13" fill="#A9CBA0" /><circle cx="35.7" cy="635.7" r="5.9" fill="#BCD8B3" /><ellipse cx="360" cy="652" rx="11" ry="4" fill="#D2E2CA" /><rect x="357.5" y="635.2" width="5" height="16.8" rx="2" fill="#9C8B73" /><circle cx="360" cy="630" r="13" fill="#A9CBA0" /><circle cx="355.7" cy="625.7" r="5.9" fill="#BCD8B3" /></>);
 
 export const SCENES: Record<SceneId, Scene> = {
-  // World 1 of the mockup: a park with a pond
+  // a park with a pond
   park: { road: 'park', look: 'dirt', bg: 'var(--frame)', under: () => PARK_UNDER, over: PARK_OVER },
-  // World 2 of the mockup: a river between city blocks, the road a bridge
+  // a river between city blocks, the road a bridge
   river: { road: 'bridge', look: 'plank', bg: '#E1E5DC', under: () => RIVER_UNDER },
   // open water on both sides of a wooden pier: boats, a lighthouse, gulls
   harbor: {
@@ -424,7 +424,7 @@ export function WorldMap({ scene, trail, fog }: { scene: SceneId; trail: string;
   );
 }
 
-// Drifting clouds over a closed world (positions are the mockup's: they sit beside the road, never on a stop).
+// Drifting clouds over a closed world (positions chosen so they sit beside the road, never on a stop).
 export function FogClouds() {
   return (
     <svg className="ln-fog-svg" width="390" height="696" viewBox="0 0 390 696" aria-hidden="true">

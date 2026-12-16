@@ -1,4 +1,4 @@
-/* Lesson screen (ls-): the question loop. Ported from the mockup's Lesson.dc.html. */
+/* Lesson screen (ls-): the question loop.  */
 
 /* choice tap press/pop and the progress-bar shine (A/B pairs so they can replay) */
 .pa .fx-tapA { animation: lsTapA .24s ease-out; }
@@ -131,7 +131,7 @@
 .pa .ls-notice p { font-size: 16px; color: var(--muted); max-width: 300px; }
 .pa .ls-notice-btn { align-self: stretch; margin-top: 8px; }
 
-/* ---- responsive (owner, 2026-10-14: "responsive on every device") ----
+/* ---- responsive (responsive on every device) ----
    The phone design above is unchanged. The lesson has no tab bar, so the `pa` container is the whole window. */
 
 /* Narrow phones (under 380px): the feedback sheet's top row wraps (Pip, bubble and flag, then the Saved pill
@@ -144,7 +144,7 @@
 }
 
 /* Medium and up: header row centered (max 880px), question in a centered 680px column, the action bar
-   and the feedback band span the window with their content in the same 680px column (Duolingo web). */
+   and the feedback band span the window with their content in the same 680px column. */
 @container pa (min-width: 600px) {
   .pa .ls-head { align-self: center; width: 100%; max-width: 880px; gap: 14px; padding: 12px 24px 18px; }
   .pa .ls-main { gap: 12px; padding: clamp(12px, 12vh - 64px, 80px) max(24px, calc((100% - 680px) / 2)) 24px; }   /* a little air above on tall screens */

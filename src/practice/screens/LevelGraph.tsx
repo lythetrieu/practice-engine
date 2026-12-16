@@ -1,4 +1,4 @@
-// The level activities drawn on a number line or a coordinate grid (PRACTICE_LEVEL_DESIGN.md): number line,
+// The level activities drawn on a number line or a coordinate grid: number line,
 // Point Graph, Hot Spot, Shape Transformation and the grade 9 Solution Set. All are SVG with real buttons on
 // the spots you can tap (keyboard and screen readers get the same targets, named by their coordinates).
 import type { ReactNode } from 'react';
@@ -9,7 +9,7 @@ import { lineOf, matchLines, sideOf, type Ans } from '../levels/grade';
 type Props<S> = { s: S; a: Ans; set: (a: Ans) => void; checked: boolean };
 const GREEN = 'var(--primary)', CORAL = '#C27C0E', INK = '#1D2320', GRID = '#E2D9CB', AXIS = '#8F8778', SAGE = 'var(--sage)';
 // A wrong answer is drawn in amber (CORAL keeps its old name), the right one in green beside it, and one line says what
-// the student's answer means next to the answer ("run the wrong answer", 2026-10-27).
+// the student's answer means next to the answer.
 const fmt = (n: number) => (Number.isInteger(n) ? String(n).replace('-', '−') : (Math.round(n * 100) / 100).toString().replace('-', '−'));
 
 // ---------------------------------------------------------------- number line

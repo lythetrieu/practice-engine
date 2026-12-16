@@ -87,7 +87,7 @@ export const POST: APIRoute = async ({ request, url }) => {
         .bind(`${learner}:${s.id}`.slice(0, 120), learner, form, kind, JSON.stringify(items),
           typeof s.started === 'string' ? when(s.started, nowMs) : null, when(s.finished, nowMs), JSON.stringify(scoresOf(s.scores))));
     }
-    // Daily caps (merge review, 2026-10-27): per learner and for the whole site, counted in rows written, so a flood
+    // Daily caps per learner and for the whole site, counted in rows written, so a flood
     // can't use up D1's daily write quota (caps.ts). Over a cap the rows are dropped, not refused: the app's outbox
     // then lets them go instead of sending them again and again. A real student stays far under LEARNER_CAP.
     const day = new Date(nowMs).toISOString();

@@ -7,7 +7,7 @@ import { letterOf } from './letters';
 export const FLAME = 'M12 2.5c.7 3.4 5 5 5 10a5 5 0 0 1-10 0c0-2.1 1-3.5 2.2-4.4.1 1.8.9 2.9 2 3.3-.8-3.2.1-6.2.8-8.9z';
 export const STAR = 'M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6-4.5-4.1 6-.7z';
 
-// Streak and weekly-XP badges with a tap-for-tooltip (mockup Home/Learn header).
+// Streak and weekly-XP badges with a tap-for-tooltip (Home/Learn header).
 export function Hud() {
   const { p, sfx } = useApp();
   const [tip, setTip] = useState<{ which: 'streak' | 'xp'; n: number } | null>(null);

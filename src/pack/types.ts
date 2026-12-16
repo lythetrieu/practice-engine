@@ -11,6 +11,11 @@ export interface PackConfig {
   mascot: { name: string; image?: string };
   accounts: { parentSignIn: 'code' | 'password' };
   legal?: { operator: string; contactEmail: string; address?: string; governingLaw?: string; effectiveDate: string };
+  plan?: {
+    name: string; priceLabel?: string; months: number; refundDays: number; supportEmail?: string; freeUntil?: string;
+    limits: { freeDays: number; newLessonsPerDay?: number; fullTests?: number };
+    benefits: string[];
+  };
   sections: PackSection[];
   formats: string[];
   practice: { dailyGoal: number; lessonQuestions: number; reviewRound: number; checkPass: number };
